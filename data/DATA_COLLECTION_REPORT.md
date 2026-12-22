@@ -66,3 +66,31 @@
 4. **Optional Extra Hard Negatives:** Quick 10s phone clips of orange shirts / bending to tie shoes / holding a stationary backpack.
 
 > **Git Safety Note:** Verified that `data/datasets/` is strictly ignored by `.gitignore`. Share heavy files with Prem & Harsha via Google Drive, OneDrive, or USB.
+
+---
+
+## 6. Fire & Early Smoke Training Dataset Ready (`ISFire-4` + CCTV Negatives)
+
+- **Location (gitignored):** `data/datasets/02_fire_smoke/isfire4_yolo/`
+- **Source:** [berkimren/isfire4-indoor-fire-smoke-yolo](https://huggingface.co/datasets/berkimren/isfire4-indoor-fire-smoke-yolo) (`ISFire4_EVREN_YOLO.zip`, 154.15 MB, zip deleted after extraction)
+- **Original DOI & License:** `10.5281/zenodo.23597694` · **CC BY 4.0**
+- **Classes (4):** `0: black_smoke`, `1: blue_fire`, `2: white_gray_smoke` *(early smoke!)*, `3: yellow_orange_fire`
+
+| Split | Total Images | Positive Boxes | Empty Negatives | `black_smoke` | `blue_fire` | `white_gray_smoke` | `yellow_orange_fire` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`train`** | **3,493** | 4,798 | 403 *(1 orig + 402 CCTV)* | 550 | 1,487 | 947 | 1,814 |
+| **`val`** | **1,364** | 1,734 | 102 *(CCTV)* | 257 | 414 | 535 | 528 |
+| **`test`** | **648** | 975 | 0 | 179 | 270 | 265 | 261 |
+| **Total** | **5,505** | **7,507** | **505** | **986** | **2,171** | **1,747** | **2,603** |
+
+> **Data-Leakage Note:** `fire_smoke_demo.mp4` and the `test` split (648 images) are strictly unseen during training. Because `intel_calm_control.mp4` and `dry_road_negative_control.mp4` contributed 84 negative frames each to `train/val`, use a fresh unseen non-fire clip for final post-training false-alarm benchmarking.
+
+### Real Heuristic Baseline Ablation (`scripts/eval_fire_smoke_ablation.py`, `k=4, N=6`)
+
+| Clip | Expected | Runtime FPS | Raw Fire → Confirmed | Raw Smoke → Confirmed | Single-Frame Suppression |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `fire_smoke_demo.mp4` | Fire/Smoke (+) | **39.71 FPS** | 286 → **280** *(first at 0.1 s)* | 13 → **10** *(first at 9.03 s)* | 3.0% |
+| `intel_calm_control.mp4` | Control (−) | **66.22 FPS** | 2 → **0** *(100% eliminated)* | 28 → **18** | **40.0%** |
+| `dry_road_negative_control.mp4` | Control (−) | **66.48 FPS** | 0 → **0** | 92 → **82** | 10.9% |
+
+*Key engineering takeaway:* The heuristic fire detector works cleanly, and `k`-of-`N` removes isolated fire false alarms — **but** heuristic gray-smoke detection still confuses moving cars/shadows (`82` hits), directly justifying fine-tuning **YOLOv8n** on `ISFire-4 + 505 negatives` using `scripts/train_fire_smoke.py` (RTX 2050) or `scripts/fire_smoke_colab.ipynb` (Colab T4)!

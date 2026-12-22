@@ -118,16 +118,19 @@ class PIIRedactor:
         if not enabled:
             return RedactionResult(frame_red=out)
 
-        gray = cv2.cvtColor(out, cv2.COLOR_BGR2GRAY)
+        gray_full = cv2.cvtColor(out, cv2.COLOR_BGR2GRAY)
+        gh, gw = gray_full.shape[:2]
+        scale = 640.0 / float(max(1, gw)) if gw > 640 else 1.0
+        gray = cv2.resize(gray_full, (int(gw * scale), int(gh * scale))) if scale < 1.0 else gray_full
         raw_faces: List[Tuple[int, int, int, int]] = []
 
         if not self._face_frontal.empty():
             f1 = self._face_frontal.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=4, minSize=(20, 20))
-            raw_faces.extend([(int(x), int(y), int(w), int(h)) for (x, y, w, h) in f1])
+            raw_faces.extend([(int(x / scale), int(y / scale), int(w / scale), int(h / scale)) for (x, y, w, h) in f1])
 
         if not self._face_profile.empty():
             f2 = self._face_profile.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=4, minSize=(20, 20))
-            raw_faces.extend([(int(x), int(y), int(w), int(h)) for (x, y, w, h) in f2])
+            raw_faces.extend([(int(x / scale), int(y / scale), int(w / scale), int(h / scale)) for (x, y, w, h) in f2])
 
         face_boxes = self._merge_boxes(raw_faces)
         for (x, y, w, h) in face_boxes:
@@ -150,7 +153,7 @@ class PIIRedactor:
         do_plates = self.plate_mask_enabled if mask_plates is None else mask_plates
         if do_plates and not self._plate_cascade.empty():
             pl = self._plate_cascade.detectMultiScale(gray, scaleFactor=1.12, minNeighbors=4, minSize=(36, 12))
-            plate_boxes = self._merge_boxes([(int(x), int(y), int(w), int(h)) for (x, y, w, h) in pl])
+            plate_boxes = self._merge_boxes([(int(x / scale), int(y / scale), int(w / scale), int(h / scale)) for (x, y, w, h) in pl])
             for (x, y, w, h) in plate_boxes:
                 self._apply_mask(out, x, y, w, h, pad_ratio=0.15)
 

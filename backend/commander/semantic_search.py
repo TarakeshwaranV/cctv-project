@@ -66,7 +66,8 @@ class SemanticTimelineSearch:
             f"{e.zone_id or ''} {e.summary}"
             for e in candidates
         ]
-        vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
+        safe_stops = ["the", "a", "an", "is", "was", "were", "in", "at", "on", "of", "for", "to", "and", "or", "when", "did", "what", "show", "me"]
+        vec = TfidfVectorizer(stop_words=safe_stops, ngram_range=(1, 2))
         mat = vec.fit_transform(docs)
         q_vec = vec.transform([req.query])
         scores = cosine_similarity(q_vec, mat).flatten()

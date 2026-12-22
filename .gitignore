@@ -1,0 +1,89 @@
+# ==============================================================================
+# Secrets & Environment
+# ==============================================================================
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# ==============================================================================
+# Datasets, CCTV Videos & Runtime Data (DO NOT PUSH TO GITHUB)
+# ==============================================================================
+data/datasets/
+data/videos/
+data/uploads/
+data/processed/
+data/snapshots/
+data/reports/
+data/models/
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.csv
+!data/README.md
+!data/DATA_COLLECTION_GUIDE.md
+!data/datasets/.gitkeep
+
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.flv
+*.wmv
+*.m3u8
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# ==============================================================================
+# ML Weights & Checkpoints
+# ==============================================================================
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+runs/
+weights/
+
+# ==============================================================================
+# Python
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# ==============================================================================
+# Frontend (Node / Vite)
+# ==============================================================================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==============================================================================
+# OS / IDE / Misc
+# ==============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp

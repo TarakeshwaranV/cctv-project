@@ -1,0 +1,112 @@
+{
+  "cameras": [
+    {
+      "camera_id": "cam-01",
+      "name": "Main Gate Entry",
+      "source_type": "upload",
+      "location_label": "North Concourse",
+      "online": true,
+      "fps": 18.4,
+      "stream_url": "http://localhost:8000/api/cameras/cam-01/stream",
+      "privacy_blur_enabled": true,
+      "active_hazards": ["crowd_surge"],
+      "latest_cpi": 74.2
+    },
+    {
+      "camera_id": "sim-01",
+      "name": "Stress-Test Simulator",
+      "source_type": "simulator",
+      "location_label": "Virtual Corridor",
+      "online": true,
+      "fps": 20.0,
+      "stream_url": "http://localhost:8000/api/cameras/sim-01/stream",
+      "privacy_blur_enabled": true,
+      "active_hazards": [],
+      "latest_cpi": 22.8
+    }
+  ],
+  "ws_metrics_event": {
+    "event": "metrics",
+    "timestamp_utc": "2026-12-22T06:45:00Z",
+    "payload": {
+      "timestamp_utc": "2026-12-22T06:45:00Z",
+      "camera_id": "cam-01",
+      "people_count": 68,
+      "density_rho_per_m2": 3.4,
+      "density_norm": 0.68,
+      "turbulence_tau_flow": 0.72,
+      "velocity_var_norm": 0.61,
+      "surge_forecast_norm": 0.85,
+      "forecast_horizon_min": 5,
+      "eta_to_critical_min": 4.2,
+      "inflow_rate_per_min": 24.5,
+      "outflow_rate_per_min": 14.0,
+      "cpi_score": 71.2,
+      "risk_level": "HIGH"
+    }
+  },
+  "ws_alert_event": {
+    "event": "alert",
+    "timestamp_utc": "2026-12-22T06:45:01Z",
+    "payload": {
+      "alert_id": "alt-0001",
+      "incident_id": "inc-20261222-01",
+      "camera_id": "cam-01",
+      "linked_camera_id": "cam-02",
+      "hazard_type": "crowd_surge",
+      "severity": "HIGH",
+      "confidence": 0.89,
+      "timestamp_utc": "2026-12-22T06:45:01Z",
+      "cpi_score": 71.2,
+      "persistence_hits": 4,
+      "persistence_window": 6,
+      "zone_id": "zone-exit-a",
+      "summary": "High crowd pressure building near Main Gate Exit A; inflow exceeds outflow by 10.5 people/min.",
+      "boxes": [
+        { "x1": 120, "y1": 180, "x2": 168, "y2": 295, "label": "person", "confidence": 0.91, "track_id": 14 }
+      ],
+      "redacted_snapshot_path": "data/snapshots/alt-0001_red.jpg",
+      "metadata": { "eta_to_critical_min": 4.2, "blurred": true }
+    }
+  },
+  "telemetry": {
+    "timestamp_utc": "2026-12-22T06:45:01Z",
+    "active_cameras": 2,
+    "avg_fps": 19.2,
+    "avg_latency_ms": 52.1,
+    "cpu_percent": 38.5,
+    "ram_used_mb": 1420.0,
+    "gpu_name": "NVIDIA GeForce RTX 2050",
+    "vram_used_mb": 1340.0,
+    "vram_total_mb": 4096.0,
+    "total_frames_processed": 12480,
+    "cloud_vlm_calls_made": 6,
+    "cloud_vlm_calls_avoided": 6234,
+    "api_calls_saved_percent": 99.9,
+    "active_provider": "groq"
+  },
+  "audit_verify_ok": {
+    "valid": true,
+    "checked_records": 12,
+    "broken_index": null,
+    "broken_record_id": null,
+    "message": "All 12 SHA-256 chain records verified intact.",
+    "verified_at_utc": "2026-12-22T06:46:00Z"
+  },
+  "playbook_sample": {
+    "hazard_type": "crowd_surge",
+    "severity": "HIGH",
+    "language": "en",
+    "provider_used": "local_offline",
+    "situation_summary": "Elevated crowd pressure (CPI 71.2) detected at North Concourse with rising inflow trend.",
+    "immediate_actions": [
+      "Pause inbound entry flow at North Concourse turnstiles immediately.",
+      "Open auxiliary Exit B/C gates to relieve bottleneck pressure.",
+      "Deploy ground stewards with megaphones to keep crowd calm and moving slowly.",
+      "Alert medical standby team near Main Gate."
+    ],
+    "pa_announcement": "Attention visitors: please remain calm, slow your pace, and use the side exits as directed by security staff.",
+    "sms_dispatch": "[HIGH] Crowd surge CPI 71.2 at Cam-01 North Concourse. Pause entry & open aux gates now.",
+    "generated_at_utc": "2026-12-22T06:45:03Z"
+  }
+}

@@ -17,6 +17,7 @@ import json
 import os
 import sys
 import time
+from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional, Set
 
 import cv2
@@ -27,6 +28,7 @@ from fastapi.responses import StreamingResponse
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
+from backend.api.pipeline_runner import AdaptivePipelineRunner
 from backend.commander.semantic_search import SemanticTimelineSearch
 from backend.commander.vlm_router import VLMRouter
 from backend.core.config import get_settings
@@ -57,9 +59,22 @@ from backend.video_processing.camera_manager import CameraManager
 from backend.video_processing.video_loader import save_uploaded_video
 
 settings = get_settings()
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    global _event_loop
+    _event_loop = asyncio.get_running_loop()
+    pipeline_runner.start()
+    try:
+        yield
+    finally:
+        pipeline_runner.stop()
+        camera_manager.shutdown()
+
+
 app = FastAPI(
     title="Privacy-First Multi-Hazard Disaster & Crowd Crush Early-Warning API",
     version="1.0.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
@@ -211,10 +226,13 @@ def _process_single_frame(camera_id: str, frame: np.ndarray, blur: bool = True, 
             _recent_alerts.append(ev)
             if len(_recent_alerts) > 500:
                 _recent_alerts.pop(0)
+            pipeline_runner.dispatch_alert(ev, frame_red)
             if _event_loop and _ws_clients:
                 asyncio.run_coroutine_threadsafe(_broadcast_ws("alert", ev.model_dump()), _event_loop)
     else:
         vlm_router.record_local_only_frame()
+
+    pipeline_runner.dispatch_metrics(metrics)
 
     if worker:
         worker.latest_cpi = metrics.cpi_score
@@ -247,22 +265,23 @@ def _process_single_frame(camera_id: str, frame: np.ndarray, blur: bool = True, 
     return vis
 
 
-@app.on_event("startup")
-async def _on_startup() -> None:
-    global _event_loop
-    _event_loop = asyncio.get_running_loop()
-
-
-@app.on_event("shutdown")
-async def _on_shutdown() -> None:
-    camera_manager.shutdown()
+pipeline_runner = AdaptivePipelineRunner(
+    get_camera_ids=lambda: [c.camera_id for c in camera_manager.list_statuses()],
+    get_frame=camera_manager.get_frame,
+    get_cpi=lambda cid: (camera_manager.get_worker(cid).latest_cpi if camera_manager.get_worker(cid) else 0.0),
+    has_hazards=lambda cid: bool(camera_manager.get_worker(cid).active_hazards) if camera_manager.get_worker(cid) else False,
+    process_frame=_process_single_frame,
+)
 
 
 @app.get("/health")
 async def health() -> Dict[str, Any]:
     return {
         "status": "ok",
+        "device": settings.resolved_device,
+        "fp16_active": settings.resolved_fp16,
         "fire_detector_mode": fire_detector.mode,
+        "adaptive_frame_skip": pipeline_runner.adaptive_enabled,
         "prem_routers_mounted": _mounted_prem_routers,
         "active_cameras": len(camera_manager.list_statuses()),
     }
@@ -294,6 +313,27 @@ async def save_camera_zones(camera_id: str, zones: List[ZonePolygon]) -> CameraC
     if not cfg:
         raise HTTPException(status_code=404, detail="Camera not found")
     return cfg
+
+
+@app.put("/api/cameras/{camera_id}/privacy", response_model=CameraConfig)
+async def toggle_camera_privacy(
+    camera_id: str,
+    blur_enabled: bool = Query(True),
+    plate_mask_enabled: Optional[bool] = Query(None),
+) -> CameraConfig:
+    cfg = camera_manager.set_privacy(camera_id, blur_enabled=blur_enabled, plate_enabled=plate_mask_enabled)
+    if not cfg:
+        raise HTTPException(status_code=404, detail="Camera not found")
+    return cfg
+
+
+@app.put("/api/cameras/{camera_id}/flood_mode", response_model=CameraConfig)
+async def toggle_flood_mode(camera_id: str, enabled: bool = Query(...)) -> CameraConfig:
+    worker = camera_manager.get_worker(camera_id)
+    if not worker:
+        raise HTTPException(status_code=404, detail="Camera not found")
+    worker.config.flood_mode_enabled = enabled
+    return worker.config
 
 
 @app.delete("/api/cameras/{camera_id}")

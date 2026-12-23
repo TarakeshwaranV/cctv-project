@@ -80,6 +80,24 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> List[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
+    @property
+    def resolved_device(self) -> str:
+        """Auto-detect CUDA and fall back cleanly to 'cpu' on GPU-less laptops/PCs."""
+        req = (self.device or "auto").strip().lower()
+        if req == "cpu":
+            return "cpu"
+        try:
+            import torch
+            if torch.cuda.is_available():
+                return self.device if req.startswith("cuda") else "cuda:0"
+        except Exception:
+            pass
+        return "cpu"
+
+    @property
+    def resolved_fp16(self) -> bool:
+        return bool(self.use_fp16 and "cuda" in self.resolved_device)
+
 
 @lru_cache()
 def get_settings() -> Settings:

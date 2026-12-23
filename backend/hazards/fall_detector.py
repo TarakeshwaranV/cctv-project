@@ -42,8 +42,8 @@ class FallDetector:
         self.torso_angle_thresh = s.fall_torso_angle_deg
         self.aspect_ratio_thresh = s.fall_aspect_ratio_min
         self.t_fall_sec = s.fall_dwell_seconds_t_fall
-        self.device = s.device
-        self.use_fp16 = s.use_fp16
+        self.device = s.resolved_device
+        self.use_fp16 = s.resolved_fp16
         self.imgsz = s.input_size
         self._model = None
         self._states: Dict[str, _FallState] = {}
@@ -84,7 +84,6 @@ class FallDetector:
             tracker="bytetrack.yaml",
             imgsz=self.imgsz,
             conf=0.30,
-            half=self.use_fp16 and ("cuda" in str(self.device)),
             device=self.device,
             verbose=False,
         )

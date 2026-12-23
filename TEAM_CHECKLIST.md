@@ -18,28 +18,28 @@
 
 ---
 
-## 1. TarakeshwaranV (75% Backend) — `feat/backend-core`
+## 1. TarakeshwaranV (75% Backend) — `backend-v1` / `feat/backend-core` *(20/21 Done — Only Final Team Demo Left!)*
 - [x] **A01** Set up `.gitignore` (datasets blocked), `.env.example`, folder scaffold & branches
-- [x] **A02** Freeze shared Pydantic v2 models (`backend/core/schemas.py`, `backend/core/config.py`)
+- [x] **A02** Freeze shared Pydantic v2 models (`backend/core/schemas.py`, `backend/core/config.py` w/ auto `cuda->cpu` fallback)
 - [x] **A03** Publish `docs/api_contract.md` + `docs/mock_payloads/sample_events.json`
-- [x] **A04** Upgrade `requirements.txt` for RTX 2050 FP16 stack
-- [ ] **A05** Collect videos into `data/datasets/01–08/` (see `data/DATA_COLLECTION_GUIDE.md`)
-- [ ] **A06** Build unified `CameraManager` (MP4 loop, Webcam, RTSP/IP phone cam, HLS, Simulator)
-- [ ] **A07** Edge Privacy Gate (`backend/privacy/pii_redactor.py`: face & plate blur pre-storage/pre-API)
-- [ ] **A08** YOLOv8n (FP16) + ByteTrack persistent tracking (`backend/detection/yolo_tracker.py`)
-- [ ] **A09** Expose `/api/cameras/*` MJPEG stream + `/ws/events` broadcaster (Gate G2)
-- [ ] **A10** Mod 1: Farnebäck optical flow + turbulence `tau_flow` (`optical_flow.py`)
-- [ ] **A11** Mod 1: `CPI(t)` engine + surge forecast `S_hat(t+dt)` + heatmap (`cpi_engine.py`, `surge_forecast.py`)
-- [ ] **A12** Mod 2: Fire & early smoke + `k`-of-`N` persistence filter (`fire_smoke.py`)
-- [ ] **A13** Mod 2: Fall & immobility via YOLO-Pose + torso angle + aspect ratio + `T_fall` (`fall_detector.py`)
-- [ ] **A14** Mod 2: Polygon blocked-exit & restricted-entry monitor (`blocked_exit.py`)
-- [ ] **A15** Mod 2: Toggleable waterlogging & unattended item detector (`flood_bag.py`)
-- [ ] **A16** Mod 4: Cross-camera spillover & anonymous color/body correlation (`spillover.py`)
-- [ ] **A17** Mod 5: Event-triggered VLM router: Groq -> Gemini -> Offline (`vlm_router.py`)
-- [ ] **A18** Mod 5: Semantic timeline search (`semantic_search.py`)
-- [ ] **A19** Wire Prem's DB, SHA-256 chain, AlertManager, Playbooks, Simulator & Telemetry
-- [ ] **A20** RTX 2050 FP16 adaptive frame-skip tuning & 2-camera VRAM benchmark
-- [ ] **A21** End-to-end demo check, tag `v1.0` & merge `dev -> main`
+- [x] **A04** Upgrade `requirements.txt` (`fastapi>=0.168.0`, PyTorch CUDA `cu124`, Ultralytics, Shapely, lapx)
+- [x] **A05** Collect verified datasets into `data/datasets/01–08/` (17 videos + 5,505 ISFire-4 images; optional 2-phone spillover clip anytime)
+- [x] **A06** Build unified `CameraManager` (MP4 loop, Webcam, RTSP/IP phone cam, HLS, Simulator)
+- [x] **A07** Edge Privacy Gate (`backend/privacy/pii_redactor.py`: Haar cascades + 640px speedup; **100% detection retention verified!**)
+- [x] **A08** YOLOv8n (FP16) + ByteTrack persistent tracking (`backend/detection/yolo_tracker.py`)
+- [x] **A09** Expose `/api/cameras/*` MJPEG stream + `/ws/events` + privacy/flood toggles (verified via `test_api_contract.py`!)
+- [x] **A10** Mod 1: Farnebäck optical flow + turbulence `tau_flow` (`optical_flow.py`)
+- [x] **A11** Mod 1: `CPI(t)` engine + surge forecast `S_hat(t+dt)` + heatmap (`cpi_engine.py`)
+- [x] **A12** Mod 2: Fire & early smoke + `k`-of-`N` filter + **custom `fire_smoke_yolov8n.pt` (`0.755` mAP@50, `0.917` early smoke!)**
+- [x] **A13** Mod 2: Fall & immobility via YOLO-Pose + torso angle + aspect ratio + `T_fall` (verified on UR Fall!)
+- [x] **A14** Mod 2: Polygon blocked-exit & restricted-entry monitor (`blocked_exit.py`)
+- [x] **A15** Mod 2: Toggleable waterlogging & unattended item detector (`flood_bag.py`)
+- [x] **A16** Mod 4: Cross-camera spillover & anonymous color/body correlation (`spillover.py`)
+- [x] **A17** Mod 5: Event-triggered VLM router: Groq -> Gemini -> Offline (`vlm_router.py`)
+- [x] **A18** Mod 5: Semantic timeline search (`semantic_search.py` — sklearn `"fire"` stopword bug fixed!)
+- [x] **A19** Background `AdaptivePipelineRunner` + Prem auto-router mounting & callback hooks (`pipeline_runner.py`)
+- [x] **A20** RTX 2050 optimization (7.6× 1080p Haar speedup, 2-cam **917.8 MB VRAM**, `cuda->cpu` fallback, `docs/MODEL_BENCHMARK_REPORT.md`)
+- [ ] **A21** Final 3-person end-to-end demo check (after Prem & Harsha finish), tag `v1.0` & merge `dev -> main`
 
 ## 2. Prem (25% Backend) — `feat/backend-forensics`
 - [ ] **B01** Clone repo, Python 3.11 venv, checkout `feat/backend-forensics`

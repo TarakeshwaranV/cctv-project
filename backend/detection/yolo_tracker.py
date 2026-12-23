@@ -48,8 +48,8 @@ class YOLOByteTracker:
         self.model_path = model_path or s.yolo_model_path
         self.conf = conf
         self.imgsz = s.input_size
-        self.use_fp16 = s.use_fp16
-        self.device = s.device
+        self.device = s.resolved_device
+        self.use_fp16 = s.resolved_fp16
         self._model = None
 
     def _ensure_loaded(self) -> None:
@@ -85,7 +85,6 @@ class YOLOByteTracker:
             classes=TRACK_CLASSES,
             imgsz=self.imgsz,
             conf=self.conf,
-            half=self.use_fp16 and ("cuda" in str(self.device)),
             device=self.device,
             verbose=False,
         )

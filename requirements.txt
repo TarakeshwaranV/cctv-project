@@ -1,5 +1,5 @@
 # Core Web & API
-fastapi>=0.115.0
+fastapi>=0.168.0
 uvicorn[standard]>=0.30.0
 python-multipart>=0.0.12
 websockets>=12.0

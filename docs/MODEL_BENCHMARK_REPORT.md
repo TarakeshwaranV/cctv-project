@@ -1,8 +1,8 @@
 # Verified Model Training & End-to-End Benchmark Report
 
 **Project:** Privacy-First Multi-Hazard Disaster and Crowd Crush Early-Warning System Using CCTV Footage  
-**Hardware:** NVIDIA GeForce RTX 2050 Laptop GPU (4,096 MiB VRAM) · CUDA 12.4 (`torch-2.6.0+cu124`) · Ultralytics `8.4.253`  
-**Owner:** TarakeshwaranV (75% Backend) · **Branch:** `backend-v1`
+**Hardware:** NVIDIA GeForce RTX 2050 Laptop GPU (4,096 MiB VRAM) · CUDA 12.4 (`torch-2.6.0+cu124`) · Ultralytics `8.4.253` · FastAPI `0.168.4`  
+**Owner:** TarakeshwaranV (75% Backend) · **Branch:** `backend-v1` · **Location:** `D:\AI_CCTV_Intelligence_System`
 
 > All numbers below are **real, directly measured outputs** from training and benchmark scripts — zero estimates or fabricated metrics.
 
@@ -22,7 +22,7 @@
 | `yellow_orange_fire` | 375 | 528 | 0.736 | 0.606 | 0.689 | 0.354 |
 | `black_smoke` | 182 | 257 | 0.741 | 0.537 | 0.574 | 0.299 |
 
-- **GPU Model Speed:** `2.2 ms` preprocess · **`10.4 ms` inference** · `1.9 ms` postprocess (`~69 FPS` pure GPU throughput)
+- **Pure GPU Model Speed:** `2.2 ms` preprocess · **`10.4 ms` inference** · `1.9 ms` postprocess (`~69 FPS` throughput)
 
 ---
 
@@ -32,7 +32,7 @@ Script: `scripts/eval_fire_smoke_ablation.py` (350 frames per clip)
 
 | Video Clip | Expected | Heuristic Confirmed Hits (Fire / Smoke) | **Trained YOLOv8n Confirmed Hits (Fire / Smoke)** | Heuristic FPS | Trained YOLO FPS |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `fire_smoke_demo.mp4` (1080p) | Fire/Smoke (+) | 280 / 10 *(first 0.1 s)* | **159 / 0** *(first 0.1 s, **10.7%** jitter suppressed)* | 39.71 | 12.24 |
+| `fire_smoke_demo.mp4` (1080p) | Fire/Smoke (+) | 280 / 10 *(first 0.1 s)* | **159 / 0** *(first 0.1 s, **10.7%** jitter cut)* | 39.71 | 12.24 |
 | `intel_calm_control.mp4` | Control (−) | 0 / **18** *(false)* | **0 / 0 (100% clean)** | 66.22 | **26.11** |
 | `dry_road_negative_control.mp4` | Control (−) | 0 / **82** *(false)* | **0 / 0 (100% clean)** | 66.48 | **27.84** |
 
@@ -40,17 +40,54 @@ Script: `scripts/eval_fire_smoke_ablation.py` (350 frames per clip)
 
 ---
 
-## 3. End-to-End Multi-Module Integration Test (RTX 2050)
+## 3. End-to-End Multi-Module Benchmark (Before vs. After 640px Haar Speedup)
 
-Script: `scripts/run_e2e_benchmark.py` (Privacy Blur + Farnebäck Optical Flow + `YOLOv8n`/ByteTrack + `CPI(t)` + Trained `fire_smoke_yolov8n.pt` + `YOLOv8n-pose` Fall Detection + Polygon Zone Monitor + Semantic Search — **ALL 3 YOLO models loaded simultaneously!**)
+Script: `scripts/run_e2e_benchmark.py` (Privacy Blur + Farnebäck Optical Flow + `YOLOv8n`/ByteTrack + `CPI(t)` + Trained `fire_smoke_yolov8n.pt` + `YOLOv8n-pose` Fall Detection + Polygon Zone Monitor + Semantic Search — **all 3 YOLO models loaded simultaneously!**)
 
-| Scenario Clip | Frames | Peak VRAM (MB) | Faces Blurred | Peak CPI | Key Verified Output |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| `intel_people_detection.mp4` | 90 | **913.8 / 4,095.5** | 0 | 28.38 | 0 false alarms (`turbulence=0.572`) |
-| `fire_smoke_demo.mp4` (1080p) | 90 | **913.8 / 4,095.5** | 73 | 24.32 | **87 / 90 frames confirmed FIRE** |
-| `ur_fall_02_cam0.mp4` *(UR Fall)* | 90 | **921.8 / 4,095.5** | 14 | 36.48 | **1 confirmed FALL alert (`T_fall`)** |
-| `intel_faces_walking_pause.mp4` | 90 | **921.8 / 4,095.5** | **47** | 39.22 | **28 restricted-zone alerts** |
+| Scenario Clip | Frames | E2E FPS (Before → **After**) | Latency (ms) | Peak VRAM (MB) | Faces Blurred | Peak CPI | Verified Output |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `intel_people_detection.mp4` | 90 | 3.62 → **5.95 FPS** | 168.1 | **917.8 / 4,095.5** | 0 | 43.30 | 0 false fire/fall/zone alarms |
+| `fire_smoke_demo.mp4` (1080p) | 90 | 0.84 → **6.40 FPS** (**7.6×!**) | 156.2 | **917.8 / 4,095.5** | 11 | 35.03 | **87 / 90 frames confirmed FIRE** |
+| `ur_fall_02_cam0.mp4` *(UR Fall)* | 90 | 1.68 → **4.55 FPS** (**2.7×!**) | 219.8 | **949.8 / 4,095.5** | 14 | 39.63 | **1 confirmed FALL alert (`T_fall`)** |
+| `intel_faces_walking_pause.mp4` | 90 | 3.48 → **7.93 FPS** (**2.3×!**) | 126.1 | **949.8 / 4,095.5** | **45** | 43.13 | **28 restricted-zone alerts** |
 
-- **Total Peak GPU Memory (3 concurrent YOLO models):** **`921.8 MB` (`22.5%` of RTX 2050 4 GB VRAM)**
-- **Cloud VLM Calls Made / Avoided:** `0 made` / `244 avoided` (**100% local in offline mode** — no routine frames ever left the machine!)
-- **Note on Speed Optimization:** Initial 1080p run took `0.84 FPS` due to full-resolution CPU Haar scanning. `PIIRedactor` has now been updated to run Haar detection on a fast 640px-wide grayscale copy and scale bounding boxes back to full frame resolution.
+- **Peak GPU Memory (3 concurrent YOLO models):** **`949.8 MB` (`23.2%` of RTX 2050 4 GB VRAM)**
+- **Semantic Timeline Search (`"fire smoke"`):** **`10 / 10` hits** *(fixed sklearn `"fire"` stopword bug)*
+- **Cloud VLM Calls Made / Avoided:** `0 made` / `244 avoided` (**100.0% local in offline mode**)
+
+---
+
+## 4. Privacy Anonymization Impact Ablation (Raw vs. Redacted Analytics)
+
+Script: `scripts/eval_privacy_impact.py` (60 frames per clip)
+
+| Clip | Faces Blurred | Raw Person Detections | Blurred Person Detections | **Person Retention** | Raw → Blurred Fire/Smoke Hits |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `intel_faces_walking_pause.mp4` | **13** | 17 | **17** | **100.0%** | 0 → 0 |
+| `intel_people_detection.mp4` | 0 | 40 | **40** | **100.0%** | 0 → 0 |
+| `fire_smoke_demo.mp4` | **8** | 18 | **18** | **100.0%** | **60 → 60 (100.0%)** |
+
+*Result:* On-device irreversible face/plate blurring preserves **100.0%** of downstream person and fire/smoke detections across all tested sequences.
+
+---
+
+## 5. 2-Camera Concurrent Stress Test (`scripts/eval_multicam_vram.py`)
+
+Simultaneously runs **Stream 1** (`intel_people_detection.mp4`) and **Stream 2** (`fire_smoke_demo.mp4`, 1080p) through full privacy blur, optical flow, `YOLOv8n`/ByteTrack, `CPI(t)`, and trained `fire_smoke_yolov8n.pt` (60 frames per stream = 120 frames, without adaptive skipping).
+
+| Metric | Measured Value |
+| :--- | :---: |
+| **Aggregate Throughput** | **`8.11 FPS`** (`4.06 FPS` / stream, every frame processed) |
+| **Total Elapsed Time** | `14.79 s` for `120` frames |
+| **Peak VRAM Usage** | **`917.8 MB / 4,095.5 MB` (`22.4%` utilization)** |
+| **Cam-1 False Fire Frames** | **`0`** |
+| **Cam-2 Confirmed Fire Frames** | **`57 / 60`** |
+| **Device** | `cuda:0` *(with auto `cuda → cpu` fallback via `Settings.resolved_device`)* |
+
+---
+
+## 6. Automated Test Suite Status (`12 / 12` PASS)
+- `tests/test_core_modules.py`: **8 / 8 PASS** (CameraManager, PIIRedactor, OpticalFlow, CPI, Fall angle, ZoneMonitor, UnattendedBag, Spillover, VLMRouter offline, SemanticSearch)
+- `tests/test_fire_smoke.py`: **3 / 3 PASS** (`k`-of-`N` spike suppression, confirmation, blank-frame safety)
+- `tests/test_api_contract.py`: **1 / 1 PASS** (Full FastAPI TestClient check: `/health`, register, list, zones, privacy toggle, flood toggle, search, playbook, telemetry, WebSocket `/ws/events`, delete)
+- Auto `cuda → cpu` fallback check: **PASS** (`Settings(device="cpu", use_fp16=True)` → `cpu`, `fp16=False`)

@@ -95,8 +95,8 @@ class FireSmokeDetector:
         self.conf_threshold = conf_threshold
         self.min_area_ratio = min_area_ratio
         self.flicker_diff_thresh = flicker_diff_thresh
-        self.device = settings.device
-        self.use_fp16 = settings.use_fp16
+        self.device = settings.resolved_device
+        self.use_fp16 = settings.resolved_fp16
         self.input_size = settings.input_size
 
         self.filter = TemporalPersistenceFilter(k=self.k, n=self.n)
@@ -122,7 +122,6 @@ class FireSmokeDetector:
             source=frame,
             imgsz=self.input_size,
             conf=self.conf_threshold,
-            half=self.use_fp16 and ("cuda" in str(self.device)),
             device=self.device,
             verbose=False,
         )

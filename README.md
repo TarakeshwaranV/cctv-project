@@ -332,5 +332,40 @@ This project aims to transform CCTV systems from **passive recorders** into **in
 
 Give it a ⭐ on GitHub and help make **AI-powered surveillance analysis smarter**.
 
+---
+
+# 🛡 Forensics, Alerts, Playbooks, PDF Reports & Simulator (25% CPU Backend)
+
+All modules below run **100% on CPU** (no GPU/CUDA required) and are auto-mounted by `backend/api/api_server.py`.
+
+### Auto-Mounted Endpoints
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/forensics/audit?limit=50&camera_id=` | List SHA-256 hash-chained audit records |
+| `POST` | `/api/forensics/verify` | Verify chain linkage, snapshot SHA-256 bytes & metadata integrity |
+| `GET` | `/api/forensics/snapshots/{record_id}` | Serve blurred/redacted JPEG snapshot ONLY |
+| `GET` | `/api/reports/{incident_id}/pdf` | Download ReportLab After-Action PDF (CPI chart, blurred JPG, hash) |
+| `POST` | `/api/simulator/inject` | Inject synthetic crowd/disaster preset (`normal`, `surge`, `block_exit`, `fire`, `reset`) |
+
+### Key Modules Added
+- **Forensics (`backend/forensics/`):** `db.py` (SQLAlchemy SQLite schema), `hash_chain.py` (locked SHA-256 canonical formula), `verifier.py` (1-byte image & metadata tamper detection), `router.py`
+- **Alerts (`backend/alerts/`):** `alert_manager.py` (per-`(camera_id, hazard_type)` cooldown + severity escalation bypass), `webhooks.py` (async retry Discord/Slack/Telegram guarded by `WEBHOOK_ENABLED`)
+- **Multilingual Playbooks (`backend/commander/playbooks.py`):** Calm EN / HI / TA actions, PA announcements & SMS dispatches for all 10 `HazardType` values
+- **Reporting (`backend/reporting/`):** `pdf_report.py` (ReportLab + Matplotlib CPI trend chart + redacted snapshots), `router.py`
+- **Simulator (`backend/simulator/`):** `crowd_sim.py` (640×480 BGR moving agents), `router.py`
+- **Telemetry (`backend/telemetry/metrics.py`):** `MetricsCollector` rolling FPS/latency, CPU/RAM (`psutil`), VRAM (`nvidia-ml-py` safe 0 fallback), SQLite persistence
+
+### Verification & CPU Benchmark
+```bash
+# Run full test suite (baseline 12 + forensics/alerts/playbooks/PDF/simulator tests)
+py -3.11 -m pytest
+
+# Run CSV benchmark runner (uses gt_labels.csv if present, otherwise simulator presets)
+py -3.11 tests/benchmark_runner.py
+```
+
+Copy `.env.example` to `.env`, set `DEVICE=cpu` and `USE_FP16=false` for CPU-only machines. Never commit `.env`, `*.db`, `*.sqlite`, `*.mp4`, `*.pt`, tokens, or raw snapshots.
+
+
 
 

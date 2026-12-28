@@ -1,0 +1,114 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+import type { Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+
+const projectDirectory = fileURLToPath(new URL(".", import.meta.url));
+const screensDirectory = resolve(projectDirectory, "..", "..", "screens");
+const imagesDirectory = resolve(projectDirectory, "..", "..", "images");
+const screenFiles: Record<string, string> = {
+  "/screens/landing/Landing.html": resolve(screensDirectory, "landing", "Landing.html"),
+  "/screens/auth/Login.html": resolve(screensDirectory, "auth", "Login.html"),
+  "/screens/command-atelier/CommandAtelier.html": resolve(
+    screensDirectory,
+    "command-atelier",
+    "CommandAtelier.html"
+  ),
+};
+const imageFiles: Record<string, string> = {
+  "/screens/assets/cam_berth_09.jpg": resolve(screensDirectory, "assets", "cam_berth_09.jpg"),
+  "/images/walkthrough_01_raw.jpg": resolve(imagesDirectory, "walkthrough_01_raw.jpg"),
+  "/images/walkthrough_02_detection.jpg": resolve(imagesDirectory, "walkthrough_02_detection.jpg"),
+  "/images/walkthrough_03_tracking.jpg": resolve(imagesDirectory, "walkthrough_03_tracking.jpg"),
+  "/images/walkthrough_04_density.jpg": resolve(imagesDirectory, "walkthrough_04_density.jpg"),
+  "/images/walkthrough_05_surge.jpg": resolve(imagesDirectory, "walkthrough_05_surge.jpg"),
+  "/images/walkthrough_06_warning.jpg": resolve(imagesDirectory, "walkthrough_06_warning.jpg"),
+  "/images/cap_unattended_obj_boxed.jpg": resolve(
+    imagesDirectory,
+    "cap_unattended_obj_boxed.jpg"
+  ),
+  "/images/cap_crowd_spillover_boxed.jpg": resolve(
+    imagesDirectory,
+    "cap_crowd_spillover_boxed.jpg"
+  ),
+};
+const staticFiles = { ...screenFiles, ...imageFiles };
+const pipelineSettingsPath = "/screens/pipeline-settings/PipelineSettings.html";
+
+const stitchScreensPlugin: Plugin = {
+  name: "stitch-screen-exports",
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+      const filePath = staticFiles[pathname];
+
+      if (pathname === "/") {
+        response.statusCode = 302;
+        response.setHeader("Location", "/screens/landing/Landing.html");
+        response.end();
+        return;
+      }
+
+      if (pathname === pipelineSettingsPath) {
+        response.statusCode = 302;
+        response.setHeader("Location", "/ops");
+        response.end();
+        return;
+      }
+
+      if (!filePath) {
+        next();
+        return;
+      }
+
+      response.setHeader(
+        "Content-Type",
+        pathname.endsWith(".jpg") ? "image/jpeg" : "text/html; charset=utf-8"
+      );
+      response.end(readFileSync(filePath));
+    });
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use((request, response, next) => {
+      if (new URL(request.url ?? "/", "http://localhost").pathname !== "/") {
+        next();
+        return;
+      }
+
+      response.statusCode = 302;
+      response.setHeader("Location", "/screens/landing/Landing.html");
+      response.end();
+    });
+  },
+  generateBundle() {
+    for (const [pathname, filePath] of Object.entries(staticFiles)) {
+      this.emitFile({
+        type: "asset",
+        fileName: pathname.slice(1),
+        source: readFileSync(filePath),
+      });
+    }
+
+    this.emitFile({
+      type: "asset",
+      fileName: pipelineSettingsPath.slice(1),
+      source:
+        '<!doctype html><meta http-equiv="refresh" content="0; url=/ops"><a href="/ops">Open operations dashboard</a>',
+    });
+  },
+};
+
+export default defineConfig({
+  plugins: [react(), stitchScreensPlugin],
+  server: {
+    host: "localhost",
+    port: 5173,
+    strictPort: true,
+  },
+  build: {
+    outDir: "dist",
+    sourcemap: false,
+  },
+});

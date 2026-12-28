@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WatchAI — Operator Login &amp; Sign Up</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#FFFFFF',
+            'surface-dim': '#18181B',
+            'surface-container-lowest': '#FAFAFA',
+            'surface-container-low': '#F4F4F5',
+            'surface-container': '#E4E4E7',
+            'surface-container-high': '#E4E4E7',
+            'on-surface': '#09090B',
+            'on-surface-variant': '#52525B',
+            'outline': '#A1A1AA',
+            'outline-variant': '#E4E4E7',
+            'primary': '#18181B',
+            'primary-container': '#09090B',
+            'on-primary-container': '#FFFFFF',
+            'secondary': '#92400E',
+            'secondary-container': '#D97706',
+            'tertiary': '#0369A1',
+            'tertiary-container': '#0284C7',
+            'success': '#047857',
+            'warning': '#92400E',
+            'error': '#B91C1C',
+            'error-light': '#DC2626'
+          },
+          fontFamily: {
+            headline: ['"IBM Plex Sans"', 'sans-serif'],
+            title: ['"IBM Plex Sans"', 'sans-serif'],
+            body: ['"IBM Plex Sans"', 'sans-serif'],
+            label: ['"IBM Plex Sans"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace']
+          },
+          fontSize: {
+            'headline-lg': ['2.25rem', { lineHeight: '1.15', letterSpacing: '-0.02em', fontWeight: '600' }],
+            'headline-md': ['1.625rem', { lineHeight: '1.2', letterSpacing: '-0.015em', fontWeight: '600' }],
+            'headline-sm': ['1.375rem', { lineHeight: '1.25', letterSpacing: '-0.01em', fontWeight: '600' }],
+            'title-md': ['1.0625rem', { lineHeight: '1.35', fontWeight: '600' }],
+            'title-sm': ['0.9375rem', { lineHeight: '1.4', fontWeight: '600' }],
+            'body-md': ['1rem', { lineHeight: '1.6', fontWeight: '400' }],
+            'body-sm': ['0.875rem', { lineHeight: '1.55', fontWeight: '400' }],
+            'label-lg': ['0.875rem', { lineHeight: '1.25', fontWeight: '500' }],
+            'label-md': ['0.8125rem', { lineHeight: '1.25', fontWeight: '500' }],
+            'label-sm': ['0.75rem', { lineHeight: '1.25', fontWeight: '500' }],
+            'mono-md': ['0.875rem', { lineHeight: '1.35', fontWeight: '500' }],
+            'mono-sm': ['0.75rem', { lineHeight: '1.35', fontWeight: '500' }]
+          },
+          spacing: {
+            'gutter-xs': '0.375rem',
+            'gutter-sm': '0.625rem',
+            'gutter-md': '1rem',
+            'gutter-lg': '1.5rem',
+            'gutter-xl': '2.5rem'
+          },
+          transitionDuration: {
+            'state-change': '180ms'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .rec-pulse-dot {
+      animation: recPulse 1.8s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rec-pulse-dot { animation: none; }
+    }
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(145deg, #ffffff 0%, #f3f4f6 55%, #fafafa 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(9, 9, 11, 0.04);
+      --spot-x: 50%;
+      --spot-y: 50%;
+      --spot-active: 0;
+    }
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        240px circle at var(--spot-x) var(--spot-y),
+        rgba(255, 255, 255, calc(0.85 * var(--spot-active))),
+        rgba(228, 228, 235, calc(0.28 * var(--spot-active))) 45%,
+        transparent 70%
+      );
+      transition: opacity 180ms ease-out;
+    }
+    .spotlight-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        240px circle at var(--spot-x) var(--spot-y),
+        rgba(24, 24, 27, calc(0.32 * var(--spot-active))),
+        rgba(228, 228, 231, 0.95) 70%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Minimal Top Header -->
+    <header class="bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto w-full px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
+        <a href="../landing/Landing.html" aria-label="WatchAI Home" class="inline-flex items-center text-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary">
+          <span class="w-2 h-2 rounded-full bg-error-light rec-pulse-dot mr-1.5 translate-y-[2px] shrink-0" aria-hidden="true"></span>
+          <span class="font-title text-headline-sm leading-none tracking-tight text-on-surface">WatchAI</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../landing/Landing.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            ← Back to Overview
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Centered Auth Workspace -->
+    <main class="flex-1 flex items-center justify-center px-gutter-xl py-gutter-xl">
+      <div class="w-full max-w-5xl grid grid-cols-12 gap-gutter-xl items-stretch">
+
+        <!-- Left 5 Cols: Privacy-First Node Context -->
+        <aside class="col-span-5 spotlight-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+          <div class="relative z-10 flex flex-col gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-full bg-surface ring-1 ring-outline-variant">
+              <span class="w-1.5 h-1.5 rounded-full bg-success inline-block" aria-hidden="true"></span>
+              <span class="font-mono text-mono-sm text-on-surface">LOCAL NODE · T4 TERMINAL</span>
+            </div>
+
+            <h1 class="font-headline text-headline-md text-on-surface text-balance">
+              On-site safety command, zero cloud video.
+            </h1>
+
+            <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+              Sign in to monitor live crowd-pressure telemetry, hazard dispatches, and redacted forensic dossiers across your local camera feeds.
+            </p>
+          </div>
+
+          <div class="relative z-10 flex flex-col gap-gutter-sm pt-gutter-lg border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface-variant">Active Streams</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums">24 / 24 ONLINE</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface-variant">Inference Mode</span>
+              <span class="font-mono text-mono-sm text-success">ON-SITE · PII BLUR ON</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface-variant">Audit Ledger</span>
+              <span class="font-mono text-mono-sm text-on-surface">SHA-256 VERIFIED</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right 7 Cols: Login / Sign Up Card -->
+        <section aria-label="Operator Authentication" class="col-span-7 rounded-xl bg-surface ring-1 ring-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Segmented Auth Mode Switcher -->
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div role="tablist" aria-label="Authentication mode" class="inline-flex p-1 rounded-lg bg-surface-container-low ring-1 ring-outline-variant">
+              <button id="tab-signin" role="tab" aria-selected="true" data-auth-panel="panel-signin" type="button" class="auth-tab px-gutter-md py-gutter-xs rounded-md bg-surface text-on-surface font-label text-label-lg ring-1 ring-outline-variant transition-colors duration-state-change">
+                Sign In
+              </button>
+              <button id="tab-signup" role="tab" aria-selected="false" data-auth-panel="panel-signup" type="button" class="auth-tab px-gutter-md py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+                Create Account
+              </button>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant">SSO / OPERATOR KEY</span>
+          </div>
+
+          <!-- Panel 1: Sign In -->
+          <form id="panel-signin" class="auth-panel flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-sm text-on-surface">Sign in to WatchAI</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Enter your operator credentials to open the live command dashboard.</p>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant">Operator ID or Work Email</span>
+              <input id="signin-email" type="email" required value="dispatcher.t4@watchai.ops" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-on-surface-variant">Access Key</span>
+                <span class="font-label text-label-sm text-on-surface-variant">Hardware token optional</span>
+              </div>
+              <input id="signin-password" type="password" required value="••••••••••••" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline-variant text-primary-container focus:ring-primary">
+                <span class="font-body text-body-sm text-on-surface-variant">Trust this workstation for 12h shift</span>
+              </label>
+              <a href="../landing/Landing.html#contact" class="font-label text-label-md text-on-surface hover:underline">Need access?</a>
+            </div>
+
+            <div class="pt-gutter-sm flex items-center justify-between gap-gutter-md border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant">ROLE · LEAD DISPATCHER</span>
+              <a href="../command-atelier/CommandAtelier.html" class="inline-flex items-center px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary">
+                Enter Command Dashboard →
+              </a>
+            </div>
+          </form>
+
+          <!-- Panel 2: Sign Up -->
+          <form id="panel-signup" hidden class="auth-panel flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-sm text-on-surface">Create an operator account</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Provision local command access for your terminal, transit hub, or port facility.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Full Name</span>
+                <input id="signup-name" type="text" required placeholder="Elena Rostova" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Work Email</span>
+                <input id="signup-email" type="email" required placeholder="e.rostova@transit.ops" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Facility / Site</span>
+                <input id="signup-site" type="text" required placeholder="Central Station · Concourse A" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Operator Role</span>
+                <select id="signup-role" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <option>Lead Dispatcher</option>
+                  <option>Safety Operations</option>
+                  <option>Systems Engineer</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Access Key</span>
+                <input id="signup-password" type="password" required placeholder="Minimum 12 characters" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Confirm Access Key</span>
+                <input id="signup-confirm" type="password" required placeholder="Re-enter key" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+            </div>
+
+            <div id="signup-feedback" hidden class="p-gutter-sm rounded-md bg-surface-container-low ring-1 ring-outline-variant font-body text-body-sm text-success">
+              Operator profile provisioned. Redirecting to Command Dashboard…
+            </div>
+
+            <div class="pt-gutter-sm flex items-center justify-between gap-gutter-md border-t border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface-variant">ON-SITE DIRECTORY SYNC</span>
+              <a href="../command-atelier/CommandAtelier.html" class="inline-flex items-center px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary">
+                Create Operator Account →
+              </a>
+            </div>
+          </form>
+
+        </section>
+      </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-outline-variant bg-surface">
+      <div class="max-w-7xl mx-auto w-full px-gutter-xl py-gutter-md flex items-center justify-between">
+        <span class="font-body text-body-sm text-on-surface-variant">© 2026 WatchAI Early-Warning Systems.</span>
+        <span class="font-body text-body-sm text-on-surface-variant">On-site processing · Zero raw video stored</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Spotlight card pointer tracking
+      var card = document.querySelector('.spotlight-card');
+      if (card) {
+        var rect = null, tx = 0, ty = 0, cx = 0, cy = 0, active = 0, raf = 0;
+        function tick() {
+          cx += (tx - cx) * 0.3;
+          cy += (ty - cy) * 0.3;
+          card.style.setProperty('--spot-x', cx.toFixed(1) + 'px');
+          card.style.setProperty('--spot-y', cy.toFixed(1) + 'px');
+          card.style.setProperty('--spot-active', active.toFixed(2));
+          if (active > 0.01 || Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) {
+            raf = requestAnimationFrame(tick);
+          } else {
+            raf = 0;
+          }
+        }
+        card.addEventListener('pointermove', function (e) {
+          rect = card.getBoundingClientRect();
+          tx = e.clientX - rect.left;
+          ty = e.clientY - rect.top;
+          active = 1;
+          if (!raf) raf = requestAnimationFrame(tick);
+        });
+        card.addEventListener('pointerleave', function () {
+          active = 0;
+          if (!raf) raf = requestAnimationFrame(tick);
+        });
+      }
+
+      // Auth Tab Switching
+      var tabs = document.querySelectorAll('.auth-tab');
+      var panels = document.querySelectorAll('.auth-panel');
+      function switchAuth(targetId) {
+        tabs.forEach(function (t) {
+          var isMatch = t.getAttribute('data-auth-panel') === targetId;
+          t.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          t.classList.toggle('bg-surface', isMatch);
+          t.classList.toggle('text-on-surface', isMatch);
+          t.classList.toggle('ring-1', isMatch);
+          t.classList.toggle('ring-outline-variant', isMatch);
+          t.classList.toggle('text-on-surface-variant', !isMatch);
+        });
+        panels.forEach(function (p) {
+          if (p.id === targetId) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () { switchAuth(t.getAttribute('data-auth-panel')); });
+      });
+    })();
+  </script>
+</body>
+</html>

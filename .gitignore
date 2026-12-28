@@ -73,6 +73,9 @@ build/
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+frontend/web/node_modules/
+frontend/web/dist/
+frontend/web/.vite/
 npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*

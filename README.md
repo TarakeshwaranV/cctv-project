@@ -155,7 +155,13 @@ Interactive OpenAPI docs (when running): `http://localhost:8000/docs`
 | `POST` | `/api/commander/search` | Offline TF-IDF semantic timeline search | `CommanderSearchRequest` | `CommanderSearchResponse` |
 | `POST` | `/api/commander/playbook` | Generate incident playbook (`Groq → Gemini → Offline`) | `PlaybookRequest` | `PlaybookResponse` |
 | `GET` | `/api/telemetry` | Live FPS, latency, CPU/RAM, GPU/VRAM, VLM API savings % | — | `TelemetrySnapshot` |
+| `POST` | `/api/videos/upload` | Queue local CCTV video analysis (MP4/MOV/AVI, max 200 MB) | `multipart/form-data` (`file`) | `{"video_id": ..., "status": "queued"}` |
+| `GET` | `/api/videos/{video_id}` | Retrieve processing status, progress, and completed analysis timeline | UUID path parameter | Job status and result JSON |
+| `GET` | `/api/videos/{video_id}/preview` | Loop a privacy-redacted MJPEG preview during analysis | UUID path parameter | `multipart/x-mixed-replace` |
+| `GET` | `/api/videos/{video_id}/frames/{filename}` | Serve a privacy-redacted analysis preview frame | UUID and generated frame filename | JPEG |
 | `POST` | `/upload` | Legacy video file upload endpoint | `multipart/form-data` (`file`) | `{"video_id": ..., "message": ...}` |
+
+Video analysis runs locally through the same privacy, object-detection, crowd-pressure, and hazard pipeline used for camera frames. The original upload remains in `data/uploads/`; result JSON and only redacted preview frames are stored under `data/processed/`.
 
 ### Auto-Mounted Mod 6 Endpoints (Member B — Prem)
 

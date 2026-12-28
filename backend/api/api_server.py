@@ -14,17 +14,23 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
+import re
 import sys
+import threading
 import time
+import uuid
 from contextlib import asynccontextmanager
-from typing import Any, Dict, List, Optional, Set
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Dict, Iterator, List, Optional, Set
 
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
@@ -56,9 +62,24 @@ from backend.hazards.flood_bag import FloodAndBagDetector
 from backend.multicam.spillover import SpilloverCorrelator
 from backend.privacy.pii_redactor import PIIRedactor
 from backend.video_processing.camera_manager import CameraManager
-from backend.video_processing.video_loader import save_uploaded_video
+from backend.video_processing.video_loader import (
+    get_video_path,
+    save_uploaded_video,
+)
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
+_VIDEO_PROCESSED_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data", "processed")
+)
+_VIDEO_SAMPLE_INTERVAL_SEC = 2
+_VIDEO_MAX_PREVIEWS = 12
+_video_jobs: Dict[str, Dict[str, Any]] = {}
+_video_jobs_lock = threading.Lock()
+_frame_processing_lock = threading.Lock()
+_video_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="video-analysis")
+
+
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     global _event_loop
@@ -144,7 +165,14 @@ async def _broadcast_ws(event_type: str, payload: Dict[str, Any]) -> None:
         _ws_clients.discard(ws)
 
 
-def _process_single_frame(camera_id: str, frame: np.ndarray, blur: bool = True, overlays: bool = True) -> np.ndarray:
+def _process_single_frame_impl(
+    camera_id: str,
+    frame: np.ndarray,
+    blur: bool = True,
+    overlays: bool = True,
+    analysis_result: Optional[Dict[str, Any]] = None,
+    strict_models: bool = False,
+) -> np.ndarray:
     """Run privacy gate + tracking/physics/hazards on one frame and return annotated redacted frame."""
     global _frame_counter, _last_latency_ms
     t0 = time.perf_counter()
@@ -166,8 +194,9 @@ def _process_single_frame(camera_id: str, frame: np.ndarray, blur: bool = True, 
     det = DetectionFrame()
     try:
         det = yolo_tracker.track(frame_red, compute_cues=True)
-    except Exception:
-        pass
+    except Exception as exc:
+        if strict_models:
+            raise RuntimeError(f"YOLOv8 object detection failed: {exc}") from exc
 
     # 4. Crowd Pressure Index (CPI) + Surge Forecast
     roi_area = cfg.roi_area_m2 if cfg else 40.0
@@ -220,6 +249,17 @@ def _process_single_frame(camera_id: str, frame: np.ndarray, blur: bool = True, 
     )
     emitted.extend(spill_alerts)
 
+    if analysis_result is not None:
+        analysis_result.update({
+            "metrics": metrics.model_dump(mode="json"),
+            "counts": {
+                "people": len(det.people),
+                "bags": len(det.bags),
+                "vehicles": len(det.vehicles),
+            },
+            "alerts": [event.model_dump(mode="json") for event in emitted],
+        })
+
     if emitted:
         for ev in emitted:
             search_index.index(ev)
@@ -263,6 +303,25 @@ def _process_single_frame(camera_id: str, frame: np.ndarray, blur: bool = True, 
         (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.62, hud_color, 2,
     )
     return vis
+
+
+def _process_single_frame(
+    camera_id: str,
+    frame: np.ndarray,
+    blur: bool = True,
+    overlays: bool = True,
+    analysis_result: Optional[Dict[str, Any]] = None,
+    strict_models: bool = False,
+) -> np.ndarray:
+    with _frame_processing_lock:
+        return _process_single_frame_impl(
+            camera_id,
+            frame,
+            blur=blur,
+            overlays=overlays,
+            analysis_result=analysis_result,
+            strict_models=strict_models,
+        )
 
 
 pipeline_runner = AdaptivePipelineRunner(
@@ -450,9 +509,315 @@ async def websocket_events(ws: WebSocket) -> None:
         _ws_clients.discard(ws)
 
 
+def _persist_video_result(video_id: str, result: Dict[str, Any]) -> None:
+    output_dir = Path(_VIDEO_PROCESSED_DIR) / video_id
+    output_dir.mkdir(parents=True, exist_ok=True)
+    result_path = output_dir / "result.json"
+    temporary_path = output_dir / "result.json.tmp"
+    with temporary_path.open("w", encoding="utf-8") as result_file:
+        json.dump(result, result_file, ensure_ascii=False)
+    os.replace(str(temporary_path), str(result_path))
+
+
+def _update_video_job(video_id: str, **updates: Any) -> None:
+    with _video_jobs_lock:
+        job = _video_jobs.get(video_id)
+        if job is not None:
+            job.update(updates)
+
+
+def _video_preview_generator(video_path: str) -> Iterator[bytes]:
+    cap = cv2.VideoCapture(video_path)
+    if not cap.isOpened():
+        cap.release()
+        raise ValueError("The uploaded file could not be opened as a video")
+
+    fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+    if not np.isfinite(fps) or fps <= 0:
+        fps = 15.0
+    frame_period = 1.0 / min(fps, 30.0)
+    redactor = PIIRedactor()
+    try:
+        while True:
+            frame_started = time.perf_counter()
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                ok, frame = cap.read()
+                if not ok or frame is None:
+                    raise ValueError("The uploaded video contains no readable frames")
+
+            frame_redacted = redactor.redact(
+                frame,
+                enabled=True,
+                mask_plates=True,
+            ).frame_red
+            encoded, jpg = cv2.imencode(
+                ".jpg",
+                frame_redacted,
+                [cv2.IMWRITE_JPEG_QUALITY, 80],
+            )
+            if not encoded:
+                raise RuntimeError("Could not encode the redacted video preview frame")
+            yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg.tobytes() + b"\r\n"
+
+            remaining = frame_period - (time.perf_counter() - frame_started)
+            if remaining > 0:
+                time.sleep(remaining)
+    finally:
+        cap.release()
+
+
+def _process_video_upload(video_id: str, video_path: str, filename: str) -> None:
+    cap: Optional[cv2.VideoCapture] = None
+    try:
+        _update_video_job(
+            video_id,
+            status="processing",
+            progress=0,
+            message="Starting local video analysis",
+        )
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            raise ValueError("The uploaded file could not be opened as a video")
+
+        fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+        if not np.isfinite(fps) or fps <= 0:
+            fps = 30.0
+        total_frames = max(0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
+        duration_seconds = total_frames / fps if total_frames else 0.0
+        frame_interval = max(1, int(round(fps * _VIDEO_SAMPLE_INTERVAL_SEC)))
+        camera_id = f"upload-{video_id}"
+        timeline: List[Dict[str, Any]] = []
+        alerts_by_id: Dict[str, Dict[str, Any]] = {}
+        max_cpi = 0.0
+        peak_people_count = 0
+        frame_index = 0
+        processed_frames = 0
+        saved_previews = 0
+
+        while True:
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                break
+            if frame_index % frame_interval == 0:
+                analysis: Dict[str, Any] = {}
+                annotated_frame = _process_single_frame(
+                    camera_id,
+                    frame,
+                    blur=True,
+                    overlays=True,
+                    analysis_result=analysis,
+                    strict_models=True,
+                )
+                metrics = analysis["metrics"]
+                frame_alerts = analysis["alerts"]
+                timestamp_seconds = frame_index / fps
+                timestamp = time.strftime("%H:%M:%S", time.gmtime(timestamp_seconds))
+                counts = analysis["counts"]
+                cpi_score = float(metrics["cpi_score"])
+                max_cpi = max(max_cpi, cpi_score)
+                peak_people_count = max(peak_people_count, int(counts["people"]))
+
+                frame_url = None
+                should_save_preview = processed_frames == 0 or bool(frame_alerts)
+                if should_save_preview and saved_previews < _VIDEO_MAX_PREVIEWS:
+                    frame_name = f"frame_{processed_frames:05d}.jpg"
+                    frame_dir = Path(_VIDEO_PROCESSED_DIR) / video_id / "frames"
+                    frame_dir.mkdir(parents=True, exist_ok=True)
+                    if cv2.imwrite(str(frame_dir / frame_name), annotated_frame):
+                        frame_url = f"/api/videos/{video_id}/frames/{frame_name}"
+                        saved_previews += 1
+
+                for event in frame_alerts:
+                    alerts_by_id[event["alert_id"]] = event
+                alert_labels = [
+                    str(event["hazard_type"]).replace("_", " ")
+                    for event in frame_alerts
+                ]
+                description = (
+                    f"{counts['people']} people detected; CPI {cpi_score:.1f} "
+                    f"({metrics['risk_level']})."
+                )
+                if alert_labels:
+                    description += " Alerts: " + ", ".join(alert_labels) + "."
+
+                entry = {
+                    "timestamp": timestamp,
+                    "timestamp_sec": round(timestamp_seconds, 2),
+                    "description": description,
+                    "people_count": counts["people"],
+                    "bag_count": counts["bags"],
+                    "vehicle_count": counts["vehicles"],
+                    "metrics": metrics,
+                    "alerts": frame_alerts,
+                }
+                if frame_url:
+                    entry["frame_url"] = frame_url
+                timeline.append(entry)
+                processed_frames += 1
+
+                progress = (
+                    min(99, int((frame_index + 1) * 100 / total_frames))
+                    if total_frames
+                    else min(99, processed_frames)
+                )
+                _update_video_job(
+                    video_id,
+                    progress=progress,
+                    processed_frames=processed_frames,
+                    total_frames=total_frames,
+                    message=f"Analyzed {processed_frames} sampled frames",
+                )
+            frame_index += 1
+
+        if not processed_frames:
+            raise ValueError("The uploaded video contains no readable frames")
+
+        alert_list = list(alerts_by_id.values())
+        summary = (
+            f"Analyzed {processed_frames} sampled frames across "
+            f"{duration_seconds:.1f} seconds with local privacy redaction, "
+            "object detection, crowd-pressure analysis, and hazard checks. "
+            f"{len(alert_list)} unique alerts detected."
+        )
+        result = {
+            "video_id": video_id,
+            "filename": filename,
+            "status": "completed",
+            "summary": summary,
+            "duration_seconds": round(duration_seconds, 2),
+            "fps": round(fps, 2),
+            "sample_interval_seconds": _VIDEO_SAMPLE_INTERVAL_SEC,
+            "processed_frames": processed_frames,
+            "total_frames": total_frames,
+            "summary_metrics": {
+                "max_cpi": round(max_cpi, 2),
+                "peak_people_count": peak_people_count,
+                "alert_count": len(alert_list),
+            },
+            "timeline": timeline,
+            "alerts": alert_list,
+        }
+        _persist_video_result(video_id, result)
+        _update_video_job(
+            video_id,
+            status="completed",
+            progress=100,
+            processed_frames=processed_frames,
+            total_frames=total_frames,
+            message="Video analysis complete",
+            result=result,
+        )
+    except Exception as exc:
+        logger.exception("Video analysis failed for %s", video_id)
+        failure = {
+            "video_id": video_id,
+            "filename": filename,
+            "status": "error",
+            "message": str(exc),
+        }
+        try:
+            _persist_video_result(video_id, failure)
+        except OSError:
+            logger.exception("Could not save video analysis failure for %s", video_id)
+        _update_video_job(
+            video_id,
+            status="error",
+            message=str(exc),
+            result=failure,
+        )
+    finally:
+        if cap is not None:
+            cap.release()
+
+
+def _canonical_video_id(video_id: str) -> str:
+    try:
+        return str(uuid.UUID(video_id))
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=404, detail="Video not found")
+
+
+@app.post("/api/videos/upload", status_code=202)
+async def upload_video_for_analysis(file: UploadFile = File(...)) -> Dict[str, Any]:
+    filename = file.filename or ""
+    success, video_path, data = save_uploaded_video(filename, file.file)
+    if not success:
+        status_code = 413 if data.startswith("Upload exceeds") else 400
+        raise HTTPException(status_code=status_code, detail=data)
+
+    video_id = data
+    with _video_jobs_lock:
+        _video_jobs[video_id] = {
+            "video_id": video_id,
+            "filename": os.path.basename(filename),
+            "status": "queued",
+            "progress": 0,
+            "processed_frames": 0,
+            "total_frames": 0,
+            "message": "Waiting for the local analysis worker",
+        }
+    _video_executor.submit(_process_video_upload, video_id, video_path, os.path.basename(filename))
+    return {
+        "video_id": video_id,
+        "status": "queued",
+        "status_url": f"/api/videos/{video_id}",
+    }
+
+
+@app.get("/api/videos/{video_id}")
+async def get_video_analysis_status(video_id: str) -> Dict[str, Any]:
+    video_id = _canonical_video_id(video_id)
+    with _video_jobs_lock:
+        job = dict(_video_jobs.get(video_id, {}))
+    if job:
+        return job
+
+    result_path = Path(_VIDEO_PROCESSED_DIR) / video_id / "result.json"
+    if result_path.is_file():
+        with result_path.open("r", encoding="utf-8") as result_file:
+            result = json.load(result_file)
+        status = result.get("status", "completed")
+        return {
+            "video_id": video_id,
+            "status": status,
+            "progress": 100 if status == "completed" else 0,
+            "message": result.get("message", "Video analysis complete"),
+            "result": result,
+        }
+    if not get_video_path(video_id):
+        raise HTTPException(status_code=404, detail="Video not found")
+    raise HTTPException(status_code=404, detail="Video analysis job was not found")
+
+
+@app.get("/api/videos/{video_id}/preview")
+async def stream_video_preview(video_id: str) -> StreamingResponse:
+    video_id = _canonical_video_id(video_id)
+    video_path = get_video_path(video_id)
+    if not video_path:
+        raise HTTPException(status_code=404, detail="Video not found")
+    return StreamingResponse(
+        _video_preview_generator(video_path),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+
+@app.get("/api/videos/{video_id}/frames/{filename}")
+async def get_video_analysis_frame(video_id: str, filename: str) -> FileResponse:
+    video_id = _canonical_video_id(video_id)
+    if not re.fullmatch(r"frame_\d{5}\.jpg", filename):
+        raise HTTPException(status_code=404, detail="Frame not found")
+    frame_path = Path(_VIDEO_PROCESSED_DIR) / video_id / "frames" / filename
+    if not frame_path.is_file():
+        raise HTTPException(status_code=404, detail="Frame not found")
+    return FileResponse(str(frame_path), media_type="image/jpeg")
+
+
 @app.post("/upload")
 async def legacy_upload(file: UploadFile = File(...)):
-    success, _, data = save_uploaded_video(file.filename, file.file)
+    success, _, data = save_uploaded_video(file.filename or "", file.file)
     if not success:
-        raise HTTPException(status_code=400, detail=data)
+        status_code = 413 if data.startswith("Upload exceeds") else 400
+        raise HTTPException(status_code=status_code, detail=data)
     return {"video_id": data, "message": "Upload successful"}

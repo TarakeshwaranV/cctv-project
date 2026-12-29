@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
-import react from "@vitejs/plugin-react";
 
 const projectDirectory = fileURLToPath(new URL(".", import.meta.url));
 const screensDirectory = resolve(projectDirectory, "..", "..", "screens");
@@ -35,6 +34,7 @@ const imageFiles: Record<string, string> = {
   ),
 };
 const staticFiles = { ...screenFiles, ...imageFiles };
+const landingPath = "/screens/landing/Landing.html";
 const pipelineSettingsPath = "/screens/pipeline-settings/PipelineSettings.html";
 
 const stitchScreensPlugin: Plugin = {
@@ -44,16 +44,20 @@ const stitchScreensPlugin: Plugin = {
       const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
       const filePath = staticFiles[pathname];
 
-      if (pathname === "/") {
+      if (
+        pathname === "/" ||
+        pathname.toLowerCase() === "/ops" ||
+        pathname.toLowerCase() === "/screens/landing.html"
+      ) {
         response.statusCode = 302;
-        response.setHeader("Location", "/screens/landing/Landing.html");
+        response.setHeader("Location", landingPath);
         response.end();
         return;
       }
 
       if (pathname === pipelineSettingsPath) {
         response.statusCode = 302;
-        response.setHeader("Location", "/ops");
+        response.setHeader("Location", landingPath);
         response.end();
         return;
       }
@@ -72,13 +76,14 @@ const stitchScreensPlugin: Plugin = {
   },
   configurePreviewServer(server) {
     server.middlewares.use((request, response, next) => {
-      if (new URL(request.url ?? "/", "http://localhost").pathname !== "/") {
+      const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+      if (pathname !== "/" && pathname.toLowerCase() !== "/ops") {
         next();
         return;
       }
 
       response.statusCode = 302;
-      response.setHeader("Location", "/screens/landing/Landing.html");
+      response.setHeader("Location", landingPath);
       response.end();
     });
   },
@@ -91,17 +96,11 @@ const stitchScreensPlugin: Plugin = {
       });
     }
 
-    this.emitFile({
-      type: "asset",
-      fileName: pipelineSettingsPath.slice(1),
-      source:
-        '<!doctype html><meta http-equiv="refresh" content="0; url=/ops"><a href="/ops">Open operations dashboard</a>',
-    });
   },
 };
 
 export default defineConfig({
-  plugins: [react(), stitchScreensPlugin],
+  plugins: [stitchScreensPlugin],
   server: {
     host: "localhost",
     port: 5173,

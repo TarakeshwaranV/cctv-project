@@ -1,8 +1,8 @@
-# Privacy-First Multi-Hazard Disaster & Crowd Crush Early-Warning System
+# WatchAI — Privacy-First Multi-Hazard Early-Warning System
 
-An edge-first, privacy-preserving AI surveillance platform that turns live or recorded CCTV feeds into real-time **Crowd Pressure Index (CPI)** analytics, **multi-hazard early warnings**, **anonymous cross-camera spillover tracking**, **searchable incident timelines**, and **tamper-evident forensic reports** — engineered to run within a **4 GB VRAM laptop GPU (NVIDIA RTX 2050)** with automatic `cuda → cpu` fallback.
+WatchAI is an edge-first, privacy-preserving CCTV analysis platform. Its FastAPI backend processes live and recorded video for real-time **Crowd Pressure Index (CPI)** analytics, **multi-hazard early warnings**, **anonymous cross-camera spillover tracking**, **searchable incident timelines**, and **tamper-evident forensic reports**. It supports a **4 GB VRAM laptop GPU (NVIDIA RTX 2050)** and automatically falls back from `cuda` to `cpu`.
 
-> Evolved from [`RonitARK/AI_CCTV_Intelligence_System`](https://github.com/RonitARK/AI_CCTV_Intelligence_System) into a 6-module real-time disaster & crowd-safety intelligence platform.
+The current website is the Stitch-exported WatchAI landing, sign-in, and command atelier pages served as static files by Vite. The former React operations dashboard is no longer part of the website or build.
 
 ---
 
@@ -18,7 +18,7 @@ An edge-first, privacy-preserving AI surveillance platform that turns live or re
 - [Project Structure](#project-structure)
 - [Installation & Setup](#installation--setup)
 - [Configuration Reference (`.env`)](#configuration-reference-env)
-- [Running the System](#running-the-system)
+- [Running Locally](#running-locally)
 - [Testing & Benchmark Scripts](#testing--benchmark-scripts)
 - [Datasets & Attribution](#datasets--attribution)
 - [Team Roles, Branches & Docs](#team-roles-branches--docs)
@@ -52,7 +52,7 @@ This system solves those gaps with:
 | **Mod 5** | Incident Commander (VLM Router & Search) | Complete (Playbooks stub) | `backend/commander/vlm_router.py` (`Groq → Gemini → Local Offline`, strict JSON output, compressed redacted frames only), `semantic_search.py` (offline TF-IDF + metadata filters), `playbooks.py` (stub ready for full EN/HI/TA templates) |
 | **Mod 6** | Forensics, Alerts, PDF Reports, Simulator & Telemetry | Hooks Ready (Member B) | Auto-mounted by `backend/api/api_server.py` (`backend.forensics.router`, `backend.reporting.router`, `backend.simulator.router`) and `AdaptivePipelineRunner` callback hooks; base `/api/telemetry` already active |
 | **API** | FastAPI Server & Adaptive Runner | Complete | `backend/api/api_server.py` (REST + MJPEG + 1 Hz WebSocket `/ws/events` + legacy `/upload`) & `pipeline_runner.py` (CPI-aware adaptive frame skipping) |
-| **UI** | React Ops Dashboard / Legacy Streamlit | In Progress (Member C) | Legacy prototype in `frontend/frontend_app.py`; React 18 + Vite + TypeScript + Tailwind dark ops dashboard scaffolded per `frontend/FRONTEND_HANDOFF.md` |
+| **Website** | WatchAI Stitch pages | Available | Static landing, sign-in, and command atelier pages served by Vite from `screens/`; no React dashboard |
 
 ### Supported Camera Sources
 - `upload` — Local `.mp4`, `.mov`, `.avi` files (with loop-as-live playback)
@@ -93,7 +93,7 @@ flowchart TD
     J --> M
     K --> M
     L --> M
-    M --> N["Dashboard UI<br/>(React + Vite / Legacy Streamlit)"]
+    M --> N["WatchAI Stitch Website<br/>(Static HTML served by Vite)"]
 ```
 
 > **Privacy invariant:** Raw unredacted frames remain strictly inside local process RAM. Only `frame_red` is stored, streamed via MJPEG, hashed into the forensic chain, or compressed and sent to Groq/Gemini on triggered events.
@@ -244,7 +244,7 @@ All 3 YOLO models loaded simultaneously (`yolov8n.pt`, `fire_smoke_yolov8n.pt`, 
 | **Incident Commander (Mod 5)** | Groq Cloud Vision/Text API, Google Gemini (`google-genai`), scikit-learn TF-IDF |
 | **Forensics, Reporting & Telemetry (Mod 6)** | SQLAlchemy (`sqlite:///data/sentinel.db`), ReportLab, Matplotlib, `psutil`, `nvidia-ml-py` |
 | **Testing** | `pytest`, `pytest-asyncio`, FastAPI `TestClient` |
-| **Frontend** | Legacy Streamlit (`frontend/frontend_app.py`) · Planned React 18 + Vite + TypeScript + Tailwind + Recharts |
+| **Website** | Stitch-exported HTML pages served by Vite; React dashboard removed |
 | **Target Hardware** | NVIDIA RTX 2050 (4 GB VRAM) laptop GPU; automatically falls back to CPU on GPU-less machines via `Settings.resolved_device` |
 
 ---
@@ -302,8 +302,18 @@ cctv-project/
 │   ├── Team_Partition_Checklist_and_Schedule.pdf
 │   └── mock_payloads/sample_events.json
 ├── frontend/
-│   ├── frontend_app.py       # Legacy Streamlit dashboard
-│   └── FRONTEND_HANDOFF.md   # React/Vite handoff spec for Member C
+│   ├── frontend_app.py       # Legacy Streamlit prototype; not used by the website
+│   ├── FRONTEND_HANDOFF.md   # Current WatchAI website notes
+│   └── web/
+│       ├── index.html        # Redirects the site root to the landing page
+│       ├── package.json      # Vite-only static website tooling
+│       └── vite.config.ts    # Serves/builds Stitch pages and their assets
+├── screens/
+│   ├── landing/Landing.html
+│   ├── auth/Login.html
+│   ├── command-atelier/CommandAtelier.html
+│   └── assets/
+├── images/                   # Local website walkthrough and feature images
 ├── scripts/
 │   ├── eval_fire_smoke_ablation.py
 │   ├── eval_multicam_vram.py
@@ -328,9 +338,9 @@ cctv-project/
 ## Installation & Setup
 
 ### Prerequisites
-- **Python 3.11** recommended (on **Python 3.14**, `numpy<2.2` lacks prebuilt wheels and OpenCV 5.x removes `cv2.CascadeClassifier` — install with `numpy>=1.26.0` and `opencv-python-headless>=4.10.0,<5` / `opencv-python>=4.10.0,<5`)
+- **Python 3.12** recommended (Python 3.11 is also suitable). Python 3.14 may not have compatible wheels for the project's NumPy and computer-vision dependencies.
 - Optional: NVIDIA GPU with CUDA 12.1/12.4 drivers for FP16 YOLO inference (CPU fallback works automatically)
-- Optional: Node.js 18+ when developing the React/Vite frontend
+- Node.js 18+ and npm for the WatchAI website
 
 ### 1. Clone & Create Virtual Environment
 
@@ -357,7 +367,13 @@ pip install torch torchvision
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 4. Install Website Dependencies
+
+```powershell
+npm --prefix frontend/web install
+```
+
+### 5. Configure Environment Variables
 
 ```powershell
 Copy-Item .env.example .env   # Linux/macOS: cp .env.example .env
@@ -400,12 +416,12 @@ Edit `.env` with your local values (never commit `.env`). On CPU-only machines y
 
 ---
 
-## Running the System
+## Running Locally
 
 ### Start the FastAPI Backend
 
 ```powershell
-uvicorn backend.api.api_server:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn backend.api.api_server:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 - Health check: `http://localhost:8000/health`
@@ -422,11 +438,25 @@ curl -X POST http://localhost:8000/api/cameras/register `
 
 Then open `http://localhost:8000/api/cameras/<camera_id>/stream?blur=true&overlays=true` in your browser.
 
-### Legacy Streamlit Prototype (Optional)
+### Start the WatchAI Website
 
 ```powershell
-streamlit run frontend/frontend_app.py
+npm --prefix frontend/web run dev
 ```
+
+- Website: `http://localhost:5173/`
+- Landing page: `/screens/landing/Landing.html`
+- Sign-in page: `/screens/auth/Login.html`
+- Command atelier: `/screens/command-atelier/CommandAtelier.html`
+- `/ops` redirects to the WatchAI landing page; the former React operations dashboard has been removed from the website build.
+
+To create a production build:
+
+```powershell
+npm --prefix frontend/web run build
+```
+
+The legacy Streamlit prototype remains in `frontend/frontend_app.py`, but it is separate from the current WatchAI website.
 
 ---
 
@@ -467,7 +497,7 @@ Primary public sources include:
 | :--- | :--- | :--- | :--- |
 | **TarakeshwaranV** | 75% Backend (Mods 1–5, API, Training, Benchmarks) | `backend-v1` / `feat/backend-core` | [`MODEL_BENCHMARK_REPORT.md`](docs/MODEL_BENCHMARK_REPORT.md) |
 | **Prem** | 25% Backend (Mod 6: Forensics, Alerts, EN/HI/TA Playbooks, PDF, Simulator, Telemetry) | `feat/backend-forensics` | [`Prem_Backend_25_Handoff_Guide.pdf`](docs/Prem_Backend_25_Handoff_Guide.pdf) |
-| **Harsha** | 100% Frontend (React 18 + Vite + TS + Tailwind Dashboard) | `feat/frontend` | [`FRONTEND_HANDOFF.md`](frontend/FRONTEND_HANDOFF.md) |
+| **Harsha** | WatchAI Stitch website (Vite-served static pages) | `feat/frontend` | [`FRONTEND_HANDOFF.md`](frontend/FRONTEND_HANDOFF.md) |
 
 Additional project docs:
 - [`TEAM_CHECKLIST.md`](TEAM_CHECKLIST.md) — full task checklists (A01–A21, B01–B16, C01–C16)

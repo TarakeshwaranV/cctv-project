@@ -72,7 +72,6 @@ logger = logging.getLogger(__name__)
 _VIDEO_PROCESSED_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "data", "processed")
 )
-_VIDEO_SAMPLE_INTERVAL_SEC = 2
 _VIDEO_MAX_PREVIEWS = 12
 _video_jobs: Dict[str, Dict[str, Any]] = {}
 _video_jobs_lock = threading.Lock()
@@ -297,10 +296,17 @@ def _process_single_frame_impl(
         vis = zone_monitor.draw_zones(vis, cfg.zones)
 
     hud_color = (0, 0, 255) if metrics.cpi_score >= 85 else (0, 165, 255) if metrics.cpi_score >= 70 else (0, 220, 120)
+    hazard_labels = sorted({event.hazard_type.value.replace("_", " ") for event in emitted})
     cv2.putText(
         vis,
-        f"CPI: {metrics.cpi_score:.1f} [{metrics.risk_level.value}] | Flow: {flow_stats.turbulence_tau_flow:.2f} | Blur: {'ON' if blur else 'OFF'}",
+        f"PEOPLE: {len(det.people)} | DENSITY: {metrics.density_rho_per_m2:.2f}/m2 | CPI: {metrics.cpi_score:.1f} [{metrics.risk_level.value}]",
         (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.62, hud_color, 2,
+    )
+    warning_color = (0, 0, 255) if hazard_labels else (0, 220, 120)
+    cv2.putText(
+        vis,
+        f"WARNINGS: {', '.join(hazard_labels) if hazard_labels else 'NONE'} | PII BLUR: {'ON' if blur else 'OFF'}",
+        (10, 52), cv2.FONT_HERSHEY_SIMPLEX, 0.54, warning_color, 2,
     )
     return vis
 
@@ -570,6 +576,7 @@ def _video_preview_generator(video_path: str) -> Iterator[bytes]:
 
 def _process_video_upload(video_id: str, video_path: str, filename: str) -> None:
     cap: Optional[cv2.VideoCapture] = None
+    writer: Optional[cv2.VideoWriter] = None
     try:
         _update_video_job(
             video_id,
@@ -586,11 +593,14 @@ def _process_video_upload(video_id: str, video_path: str, filename: str) -> None
             fps = 30.0
         total_frames = max(0, int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
         duration_seconds = total_frames / fps if total_frames else 0.0
-        frame_interval = max(1, int(round(fps * _VIDEO_SAMPLE_INTERVAL_SEC)))
         camera_id = f"upload-{video_id}"
+        output_dir = Path(_VIDEO_PROCESSED_DIR) / video_id
+        output_dir.mkdir(parents=True, exist_ok=True)
+        annotated_video_path = output_dir / "annotated.mp4"
         timeline: List[Dict[str, Any]] = []
         alerts_by_id: Dict[str, Dict[str, Any]] = {}
         max_cpi = 0.0
+        max_density = 0.0
         peak_people_count = 0
         frame_index = 0
         processed_frames = 0
@@ -600,83 +610,118 @@ def _process_video_upload(video_id: str, video_path: str, filename: str) -> None
             ok, frame = cap.read()
             if not ok or frame is None:
                 break
-            if frame_index % frame_interval == 0:
-                analysis: Dict[str, Any] = {}
-                annotated_frame = _process_single_frame(
-                    camera_id,
-                    frame,
-                    blur=True,
-                    overlays=True,
-                    analysis_result=analysis,
-                    strict_models=True,
-                )
-                metrics = analysis["metrics"]
-                frame_alerts = analysis["alerts"]
-                timestamp_seconds = frame_index / fps
-                timestamp = time.strftime("%H:%M:%S", time.gmtime(timestamp_seconds))
-                counts = analysis["counts"]
-                cpi_score = float(metrics["cpi_score"])
-                max_cpi = max(max_cpi, cpi_score)
-                peak_people_count = max(peak_people_count, int(counts["people"]))
+            analysis: Dict[str, Any] = {}
+            annotated_frame = _process_single_frame(
+                camera_id,
+                frame,
+                blur=True,
+                overlays=True,
+                analysis_result=analysis,
+                strict_models=True,
+            )
+            metrics = analysis["metrics"]
+            frame_alerts = analysis["alerts"]
+            timestamp_seconds = frame_index / fps
+            timestamp = time.strftime("%H:%M:%S", time.gmtime(timestamp_seconds))
+            counts = analysis["counts"]
+            cpi_score = float(metrics["cpi_score"])
+            density = float(metrics.get("density_rho_per_m2", 0.0))
+            max_cpi = max(max_cpi, cpi_score)
+            max_density = max(max_density, density)
+            peak_people_count = max(peak_people_count, int(counts["people"]))
 
-                frame_url = None
-                should_save_preview = processed_frames == 0 or bool(frame_alerts)
-                if should_save_preview and saved_previews < _VIDEO_MAX_PREVIEWS:
-                    frame_name = f"frame_{processed_frames:05d}.jpg"
-                    frame_dir = Path(_VIDEO_PROCESSED_DIR) / video_id / "frames"
-                    frame_dir.mkdir(parents=True, exist_ok=True)
-                    if cv2.imwrite(str(frame_dir / frame_name), annotated_frame):
-                        frame_url = f"/api/videos/{video_id}/frames/{frame_name}"
-                        saved_previews += 1
-
-                for event in frame_alerts:
-                    alerts_by_id[event["alert_id"]] = event
-                alert_labels = [
-                    str(event["hazard_type"]).replace("_", " ")
-                    for event in frame_alerts
-                ]
-                description = (
-                    f"{counts['people']} people detected; CPI {cpi_score:.1f} "
-                    f"({metrics['risk_level']})."
+            if writer is None:
+                frame_height, frame_width = annotated_frame.shape[:2]
+                output_width = frame_width + (frame_width % 2)
+                output_height = frame_height + (frame_height % 2)
+                writer = cv2.VideoWriter(
+                    str(annotated_video_path),
+                    cv2.VideoWriter_fourcc(*"mp4v"),
+                    fps,
+                    (output_width, output_height),
                 )
-                if alert_labels:
-                    description += " Alerts: " + ", ".join(alert_labels) + "."
-
-                entry = {
-                    "timestamp": timestamp,
-                    "timestamp_sec": round(timestamp_seconds, 2),
-                    "description": description,
-                    "people_count": counts["people"],
-                    "bag_count": counts["bags"],
-                    "vehicle_count": counts["vehicles"],
-                    "metrics": metrics,
-                    "alerts": frame_alerts,
-                }
-                if frame_url:
-                    entry["frame_url"] = frame_url
-                timeline.append(entry)
-                processed_frames += 1
-
-                progress = (
-                    min(99, int((frame_index + 1) * 100 / total_frames))
-                    if total_frames
-                    else min(99, processed_frames)
+                if not writer.isOpened():
+                    raise RuntimeError("Could not create the annotated MP4 video")
+            if annotated_frame.shape[1] % 2 or annotated_frame.shape[0] % 2:
+                annotated_frame = cv2.copyMakeBorder(
+                    annotated_frame,
+                    0,
+                    annotated_frame.shape[0] % 2,
+                    0,
+                    annotated_frame.shape[1] % 2,
+                    cv2.BORDER_REPLICATE,
                 )
-                _update_video_job(
-                    video_id,
-                    progress=progress,
-                    processed_frames=processed_frames,
-                    total_frames=total_frames,
-                    message=f"Analyzed {processed_frames} sampled frames",
-                )
+            writer.write(annotated_frame)
+
+            frame_url = None
+            should_save_preview = processed_frames == 0 or bool(frame_alerts)
+            if should_save_preview and saved_previews < _VIDEO_MAX_PREVIEWS:
+                frame_name = f"frame_{processed_frames:05d}.jpg"
+                frame_dir = output_dir / "frames"
+                frame_dir.mkdir(parents=True, exist_ok=True)
+                if cv2.imwrite(str(frame_dir / frame_name), annotated_frame):
+                    frame_url = f"/api/videos/{video_id}/frames/{frame_name}"
+                    saved_previews += 1
+
+            for event in frame_alerts:
+                alerts_by_id[event["alert_id"]] = event
+            alert_labels = [
+                str(event["hazard_type"]).replace("_", " ")
+                for event in frame_alerts
+            ]
+            description = (
+                f"{counts['people']} people detected; density {density:.2f}/m2; "
+                f"CPI {cpi_score:.1f} ({metrics['risk_level']})."
+            )
+            if alert_labels:
+                description += " Warnings: " + ", ".join(alert_labels) + "."
+
+            entry = {
+                "frame_index": frame_index,
+                "timestamp": timestamp,
+                "timestamp_sec": round(timestamp_seconds, 3),
+                "description": description,
+                "people_count": counts["people"],
+                "bag_count": counts["bags"],
+                "vehicle_count": counts["vehicles"],
+                "density_rho_per_m2": density,
+                "cpi_score": cpi_score,
+                "risk_level": metrics["risk_level"],
+                "metrics": metrics,
+                "alerts": frame_alerts,
+            }
+            if frame_url:
+                entry["frame_url"] = frame_url
+            timeline.append(entry)
+            processed_frames += 1
+
+            progress = (
+                min(99, int(processed_frames * 100 / total_frames))
+                if total_frames
+                else min(99, processed_frames)
+            )
+            _update_video_job(
+                video_id,
+                progress=progress,
+                processed_frames=processed_frames,
+                total_frames=total_frames,
+                message=f"Analyzed frame {processed_frames}"
+                + (f" of {total_frames}" if total_frames else ""),
+            )
             frame_index += 1
 
         if not processed_frames:
             raise ValueError("The uploaded video contains no readable frames")
 
+        if writer is not None:
+            writer.release()
+            writer = None
+        if not annotated_video_path.is_file() or annotated_video_path.stat().st_size == 0:
+            raise RuntimeError("The annotated MP4 video was not written")
+
         alert_list = list(alerts_by_id.values())
         summary = (
-            f"Analyzed {processed_frames} sampled frames across "
+            f"Analyzed all {processed_frames} frames across "
             f"{duration_seconds:.1f} seconds with local privacy redaction, "
             "object detection, crowd-pressure analysis, and hazard checks. "
             f"{len(alert_list)} unique alerts detected."
@@ -686,15 +731,20 @@ def _process_video_upload(video_id: str, video_path: str, filename: str) -> None
             "filename": filename,
             "status": "completed",
             "summary": summary,
+            "annotated_video_url": f"/api/videos/{video_id}/annotated",
             "duration_seconds": round(duration_seconds, 2),
             "fps": round(fps, 2),
-            "sample_interval_seconds": _VIDEO_SAMPLE_INTERVAL_SEC,
             "processed_frames": processed_frames,
             "total_frames": total_frames,
             "summary_metrics": {
                 "max_cpi": round(max_cpi, 2),
+                "peak_density_per_m2": round(max_density, 3),
                 "peak_people_count": peak_people_count,
                 "alert_count": len(alert_list),
+                "hazard_types": sorted({
+                    str(event["hazard_type"])
+                    for event in alert_list
+                }),
             },
             "timeline": timeline,
             "alerts": alert_list,
@@ -728,6 +778,8 @@ def _process_video_upload(video_id: str, video_path: str, filename: str) -> None
             result=failure,
         )
     finally:
+        if writer is not None:
+            writer.release()
         if cap is not None:
             cap.release()
 
@@ -800,6 +852,19 @@ async def stream_video_preview(video_id: str) -> StreamingResponse:
     return StreamingResponse(
         _video_preview_generator(video_path),
         media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+
+@app.get("/api/videos/{video_id}/annotated")
+async def get_annotated_video(video_id: str) -> FileResponse:
+    video_id = _canonical_video_id(video_id)
+    output_path = Path(_VIDEO_PROCESSED_DIR) / video_id / "annotated.mp4"
+    if not output_path.is_file():
+        raise HTTPException(status_code=404, detail="Annotated video is not ready")
+    return FileResponse(
+        str(output_path),
+        media_type="video/mp4",
+        filename=f"{video_id}-annotated.mp4",
     )
 
 

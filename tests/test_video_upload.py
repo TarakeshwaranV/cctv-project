@@ -69,6 +69,26 @@ def test_video_upload_runs_backend_analysis_and_returns_result(tmp_path, monkeyp
     monkeypatch.setattr(video_loader, "UPLOAD_DIR", str(upload_dir))
     monkeypatch.setattr(api_server, "_VIDEO_PROCESSED_DIR", str(processed_dir))
     monkeypatch.setattr(api_server.cv2, "imwrite", lambda *_args, **_kwargs: True)
+    writers = []
+
+    class FakeWriter:
+        def __init__(self, path, *_args):
+            self.path = path
+            self.frames = []
+            self.released = False
+            writers.append(self)
+
+        def isOpened(self):
+            return True
+
+        def write(self, frame):
+            self.frames.append(frame.copy())
+
+        def release(self):
+            if not self.released:
+                self.released = True
+                with open(self.path, "wb") as output:
+                    output.write(b"annotated video")
 
     class FakeCapture:
         def __init__(self, _path):
@@ -97,13 +117,18 @@ def test_video_upload_runs_backend_analysis_and_returns_result(tmp_path, monkeyp
 
     def fake_process_frame(_camera_id, frame, analysis_result=None, **_kwargs):
         analysis_result.update({
-            "metrics": {"cpi_score": 12.5, "risk_level": "INFO"},
+            "metrics": {
+                "cpi_score": 12.5,
+                "density_rho_per_m2": 1.25,
+                "risk_level": "INFO",
+            },
             "counts": {"people": 1, "bags": 0, "vehicles": 0},
             "alerts": [],
         })
         return frame
 
     monkeypatch.setattr(api_server.cv2, "VideoCapture", FakeCapture)
+    monkeypatch.setattr(api_server.cv2, "VideoWriter", FakeWriter)
     monkeypatch.setattr(api_server, "_process_single_frame", fake_process_frame)
 
     with TestClient(api_server.app) as client:
@@ -125,7 +150,17 @@ def test_video_upload_runs_backend_analysis_and_returns_result(tmp_path, monkeyp
 
     assert status["status"] == "completed"
     assert status["progress"] == 100
-    assert status["result"]["processed_frames"] == 1
+    assert status["result"]["processed_frames"] == 2
+    assert len(writers) == 1
+    assert len(writers[0].frames) == 2
     assert status["result"]["timeline"][0]["people_count"] == 1
     assert status["result"]["summary_metrics"]["max_cpi"] == 12.5
+    assert status["result"]["summary_metrics"]["peak_density_per_m2"] == 1.25
+    assert status["result"]["annotated_video_url"] == f"/api/videos/{video_id}/annotated"
     assert (processed_dir / video_id / "result.json").is_file()
+    assert (processed_dir / video_id / "annotated.mp4").is_file()
+
+    with TestClient(api_server.app) as client:
+        annotated = client.get(f"/api/videos/{video_id}/annotated")
+    assert annotated.status_code == 200
+    assert annotated.content == b"annotated video"

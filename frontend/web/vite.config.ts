@@ -10,10 +10,30 @@ const imagesDirectory = resolve(projectDirectory, "..", "..", "images");
 const screenFiles: Record<string, string> = {
   "/screens/landing/Landing.html": resolve(screensDirectory, "landing", "Landing.html"),
   "/screens/auth/Login.html": resolve(screensDirectory, "auth", "Login.html"),
+  "/screens/audit-report/AuditReport.html": resolve(
+    screensDirectory,
+    "audit-report",
+    "AuditReport.html"
+  ),
+  "/screens/audit-report/audit.js": resolve(
+    screensDirectory,
+    "audit-report",
+    "audit.js"
+  ),
+  "/screens/command-minimal/CommandMinimal.html": resolve(
+    screensDirectory,
+    "command-minimal",
+    "CommandMinimal.html"
+  ),
   "/screens/command-atelier/CommandAtelier.html": resolve(
     screensDirectory,
-    "command-atelier",
-    "CommandAtelier.html"
+    "command-minimal",
+    "CommandMinimal.html"
+  ),
+  "/screens/command-minimal/demo.js": resolve(
+    screensDirectory,
+    "command-minimal",
+    "demo.js"
   ),
 };
 const imageFiles: Record<string, string> = {
@@ -69,7 +89,11 @@ const stitchScreensPlugin: Plugin = {
 
       response.setHeader(
         "Content-Type",
-        pathname.endsWith(".jpg") ? "image/jpeg" : "text/html; charset=utf-8"
+        pathname.endsWith(".jpg")
+          ? "image/jpeg"
+          : pathname.endsWith(".js")
+            ? "text/javascript; charset=utf-8"
+            : "text/html; charset=utf-8"
       );
       response.end(readFileSync(filePath));
     });

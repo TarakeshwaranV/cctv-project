@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WatchAI Workspace Phase-2 Pages</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+</head>
+<body data-page="home">
+  <header class="topbar">
+    <a class="brand" href="index.html">WatchAI / Workspace Lab</a>
+    <span class="badge">Workspace only</span>
+  </header>
+  <nav class="nav-wrap" aria-label="Workspace pages">
+    <div class="nav">
+      <a aria-current="page" href="index.html">Page index</a>
+      <a href="live-camera-monitoring.html">Live monitoring</a>
+      <a href="camera-connections.html">Connections</a>
+      <a href="camera-zones.html">Zones</a>
+      <a href="multi-camera-intelligence.html">Multi-camera</a>
+      <a href="incident-commander.html">Incident commander</a>
+      <a href="simulator.html">Simulator</a>
+      <a href="system-health-telemetry.html">Health &amp; telemetry</a>
+    </div>
+  </nav>
+  <main>
+    <p class="eyebrow">Secondary &amp; Phase-2</p>
+    <h1>Workspace page prototypes</h1>
+    <p class="intro">These seven interactive pages live outside the website frontend. They are local workspace prototypes: actions update this browser's saved demo data and do not call the FastAPI backend or connect to cameras.</p>
+    <div class="notice">Open a page below to explore its controls. Saved camera profiles, drawn zones, reviewed transfers, and simulation events stay in this browser when local storage is available.</div>
+    <section class="grid" aria-label="Phase-2 workspace pages">
+      <article class="page-card"><h2>Live Camera Monitoring</h2><p>Inspect sample camera tiles and toggle local preview and privacy states.</p><a href="live-camera-monitoring.html">Open monitoring page</a></article>
+      <article class="page-card"><h2>Camera Connections</h2><p>Add and remove camera profiles, and validate source URI formats without connecting to a device.</p><a href="camera-connections.html">Open connections page</a></article>
+      <article class="page-card"><h2>Camera Zones &amp; Configuration</h2><p>Draw a polygon zone on a workspace canvas and save it per camera profile.</p><a href="camera-zones.html">Open zone editor</a></article>
+      <article class="page-card"><h2>Multi-Camera Intelligence</h2><p>Review sample camera-to-camera transfer records and keep a local review state.</p><a href="multi-camera-intelligence.html">Open multi-camera page</a></article>
+      <article class="page-card"><h2>Incident Commander</h2><p>Search sample incidents and generate a local response checklist.</p><a href="incident-commander.html">Open commander page</a></article>
+      <article class="page-card"><h2>Simulator</h2><p>Inject and clear local demo events to preview incident workflows.</p><a href="simulator.html">Open simulator page</a></article>
+      <article class="page-card"><h2>System Health &amp; Telemetry</h2><p>Check browser storage and inspect clearly labeled workspace-only system status.</p><a href="system-health-telemetry.html">Open health page</a></article>
+    </section>
+    <footer>Workspace-only prototype. Not included in the frontend build or navigation.</footer>
+  </main>
+</body>
+</html>

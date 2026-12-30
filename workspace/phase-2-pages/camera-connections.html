@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera Connections | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="connections">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a href="live-camera-monitoring.html">Live monitoring</a><a aria-current="page" href="camera-connections.html">Connections</a><a href="camera-zones.html">Zones</a><a href="multi-camera-intelligence.html">Multi-camera</a><a href="incident-commander.html">Incident commander</a><a href="simulator.html">Simulator</a><a href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / source profiles</p>
+    <h1>Camera Connections</h1>
+    <p class="intro">Create local source profiles and check URI formatting. The test button performs validation only; it does not connect to an RTSP, HLS, webcam, or ONVIF device.</p>
+    <section class="panel stack">
+      <h2>Add a source profile</h2>
+      <form id="connection-form" class="stack">
+        <div class="field-grid">
+          <label>Camera name<input id="connection-name" required maxlength="80" placeholder="North entrance"></label>
+          <label>Source type<select id="connection-type"><option>RTSP</option><option>HLS</option><option>Webcam</option></select></label>
+          <label>Source URI<input id="connection-uri" required placeholder="rtsp://host:554/path" autocomplete="off"></label>
+        </div>
+        <div class="row"><button id="test-connection" type="button" class="secondary">Validate URI format</button><button type="submit">Save profile</button><span id="connection-test-result" class="muted small" role="status"></span></div>
+      </form>
+    </section>
+    <section class="panel" style="margin-top: 1rem">
+      <div class="spaced"><h2>Saved profiles</h2><span class="status" id="connection-count">0</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Type</th><th>URI</th><th>Local state</th><th>Action</th></tr></thead><tbody id="connection-rows"></tbody></table></div>
+    </section>
+    <footer>Profiles are stored in browser local storage when available.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Camera Intelligence | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="multi-camera">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a href="live-camera-monitoring.html">Live monitoring</a><a href="camera-connections.html">Connections</a><a href="camera-zones.html">Zones</a><a aria-current="page" href="multi-camera-intelligence.html">Multi-camera</a><a href="incident-commander.html">Incident commander</a><a href="simulator.html">Simulator</a><a href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / cross-camera review</p>
+    <h1>Multi-Camera Intelligence</h1>
+    <p class="intro">Review sample camera-to-camera handoffs and mark records for local follow-up. These rows are illustrative and are not detections from your cameras.</p>
+    <section class="panel">
+      <div class="toolbar">
+        <label for="transfer-filter">Show records</label>
+        <select id="transfer-filter" style="width: auto"><option value="all">All transfers</option><option value="pending">Pending review</option><option value="reviewed">Reviewed</option></select>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Record</th><th>Camera path</th><th>Area</th><th>Time</th><th>Review state</th><th>Action</th></tr></thead><tbody id="transfer-rows"></tbody></table></div>
+    </section>
+    <footer>Review flags are saved locally in this workspace prototype.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

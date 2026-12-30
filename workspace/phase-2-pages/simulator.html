@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulator | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="simulator">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a href="live-camera-monitoring.html">Live monitoring</a><a href="camera-connections.html">Connections</a><a href="camera-zones.html">Zones</a><a href="multi-camera-intelligence.html">Multi-camera</a><a href="incident-commander.html">Incident commander</a><a aria-current="page" href="simulator.html">Simulator</a><a href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / event simulation</p>
+    <h1>Simulator</h1>
+    <p class="intro">Create local demo events to preview how an incident workflow might look. Events are only stored in this browser and are never posted to the backend.</p>
+    <section class="panel stack">
+      <h2>Inject a demo event</h2>
+      <form id="simulation-form" class="stack">
+        <div class="field-grid">
+          <label>Camera profile<select id="simulation-camera"></select></label>
+          <label>Event type<select id="simulation-type"><option>Crowd surge</option><option>Blocked exit</option><option>Fire or smoke</option><option>Fall</option><option>Waterlogging</option></select></label>
+          <label>Intensity: <output id="intensity-output">60</output>%<input id="simulation-intensity" type="range" min="0" max="100" value="60" oninput="document.getElementById('intensity-output').value=this.value"></label>
+        </div>
+        <div class="row"><button type="submit">Add local event</button><button id="simulation-reset" type="button" class="secondary">Clear events</button></div>
+      </form>
+    </section>
+    <section class="panel" style="margin-top: 1rem">
+      <div class="spaced"><h2>Workspace event log</h2><span class="status" id="simulation-count">0</span></div>
+      <ul id="simulation-events" class="steps"></ul>
+    </section>
+    <footer>Simulation does not inject events into the WatchAI API.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

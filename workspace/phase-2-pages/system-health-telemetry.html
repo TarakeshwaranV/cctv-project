@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Health &amp; Telemetry | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="health">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a href="live-camera-monitoring.html">Live monitoring</a><a href="camera-connections.html">Connections</a><a href="camera-zones.html">Zones</a><a href="multi-camera-intelligence.html">Multi-camera</a><a href="incident-commander.html">Incident commander</a><a href="simulator.html">Simulator</a><a aria-current="page" href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / status overview</p>
+    <h1>System Health &amp; Telemetry</h1>
+    <p class="intro">This page reports only what the standalone workspace prototype can check. It does not ping the API, camera network, or model services.</p>
+    <div class="notice">Live backend and device telemetry are intentionally unavailable in this workspace-only build.</div>
+    <section class="grid" aria-label="Workspace health cards">
+      <article class="panel"><h2>Browser storage</h2><p><span id="storage-status" class="status">Not checked</span></p><button id="check-storage" type="button">Check browser storage</button></article>
+      <article class="panel"><h2>FastAPI service</h2><p><span class="status off">Not connected</span></p><p class="muted small">No health endpoint request was made.</p></article>
+      <article class="panel"><h2>Camera network</h2><p><span class="status off">Not connected</span></p><p class="muted small">Camera profiles are local examples.</p></article>
+      <article class="panel"><h2>Models and telemetry</h2><p><span class="status">Unavailable here</span></p><p class="muted small">FPS, latency, CPU, and model status require the application backend.</p></article>
+    </section>
+    <section class="panel" style="margin-top: 1rem">
+      <div class="spaced"><div><h2>Local workspace check</h2><p class="muted small">Last checked: <span id="health-checked-at">Not checked in this session</span></p></div><button id="refresh-health" type="button" class="secondary">Refresh local status</button></div>
+    </section>
+    <footer>Only the browser storage check performs an operation. It writes and removes a temporary local key.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Commander | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="incident-commander">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a href="live-camera-monitoring.html">Live monitoring</a><a href="camera-connections.html">Connections</a><a href="camera-zones.html">Zones</a><a href="multi-camera-intelligence.html">Multi-camera</a><a aria-current="page" href="incident-commander.html">Incident commander</a><a href="simulator.html">Simulator</a><a href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / response workspace</p>
+    <h1>Incident Commander</h1>
+    <p class="intro">Search illustrative incidents and build a local response checklist. This prototype does not dispatch responders or send notifications.</p>
+    <section class="panel">
+      <label for="incident-search">Search incident records</label>
+      <input id="incident-search" type="search" placeholder="Search type, camera, or details">
+    </section>
+    <section id="incident-list" class="grid" style="margin-top: 1rem" aria-label="Incident records"></section>
+    <section id="playbook-panel" class="panel" style="margin-top: 1rem" hidden>
+      <h2 id="playbook-title">Response checklist</h2>
+      <ol id="playbook-output" class="steps"></ol>
+      <p class="muted small">Template only. Follow your site's approved safety procedures.</p>
+    </section>
+    <footer>Sample records and checklists are local workspace content.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

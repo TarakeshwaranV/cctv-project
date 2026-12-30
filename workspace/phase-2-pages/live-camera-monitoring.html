@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Camera Monitoring | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="monitoring">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a aria-current="page" href="live-camera-monitoring.html">Live monitoring</a><a href="camera-connections.html">Connections</a><a href="camera-zones.html">Zones</a><a href="multi-camera-intelligence.html">Multi-camera</a><a href="incident-commander.html">Incident commander</a><a href="simulator.html">Simulator</a><a href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / camera operations</p>
+    <h1>Live Camera Monitoring</h1>
+    <p class="intro">A workspace-only preview of the monitoring surface. Camera tiles and toggles are local demo state; this page does not open RTSP streams or contact the backend.</p>
+    <div class="notice"><strong id="monitor-count">0</strong> camera profiles in this browser. Add or edit profiles from <a href="camera-connections.html">Camera Connections</a>.</div>
+    <section id="camera-grid" class="grid" aria-label="Camera previews"></section>
+    <footer>Preview states are not live camera health.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera Zones | WatchAI Workspace</title>
+  <link rel="stylesheet" href="assets/phase2.css">
+  <script defer src="assets/phase2.js"></script>
+</head>
+<body data-page="zones">
+  <header class="topbar"><a class="brand" href="index.html">WatchAI / Workspace Lab</a><span class="badge">Workspace only</span></header>
+  <nav class="nav-wrap" aria-label="Workspace pages"><div class="nav">
+    <a href="index.html">Page index</a><a href="live-camera-monitoring.html">Live monitoring</a><a href="camera-connections.html">Connections</a><a aria-current="page" href="camera-zones.html">Zones</a><a href="multi-camera-intelligence.html">Multi-camera</a><a href="incident-commander.html">Incident commander</a><a href="simulator.html">Simulator</a><a href="system-health-telemetry.html">Health &amp; telemetry</a>
+  </div></nav>
+  <main>
+    <p class="eyebrow">Phase-2 / configuration</p>
+    <h1>Camera Zones &amp; Configuration</h1>
+    <p class="intro">Select a profile and click the canvas to add polygon vertices. Three or more points form a saved local zone.</p>
+    <div class="notice">The canvas is a drawing workspace, not a camera snapshot. Zone coordinates are saved locally and are not sent to the backend.</div>
+    <section class="panel stack">
+      <div class="field-grid">
+        <label>Camera profile<select id="zone-camera"></select></label>
+        <label>Zone purpose<select id="zone-type"><option>Exit</option><option>Restricted</option><option>Crowd ROI</option><option>Water</option></select></label>
+      </div>
+      <div class="canvas-wrap"><canvas id="zone-canvas" aria-label="Click to draw a polygon zone"></canvas></div>
+      <div class="spaced">
+        <span class="muted small">Click to add points. Points: <strong id="zone-point-count">0 points</strong></span>
+        <div class="row"><button id="clear-zone" type="button" class="secondary">Clear</button><button id="save-zone" type="button">Save zone</button></div>
+      </div>
+    </section>
+    <footer>Use the Camera Connections page to add profiles for zone editing.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

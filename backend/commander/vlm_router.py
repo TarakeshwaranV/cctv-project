@@ -1,10 +1,10 @@
 """
-Module 5 (Part A) — Event-Triggered Multi-Provider VLM Router (Task A17)
+Module 5 (Part A) - Event-Triggered Multi-Provider VLM Router (Task A17)
 Owner: TarakeshwaranV (Member A, 75% Backend)
 
 Priority failover chain:
-    1. Groq Cloud API   (api.groq.com, HTTPS — compressed BLURRED frame_red only)
-    2. Gemini 2.5 Flash (google-genai SDK — compressed BLURRED frame_red only)
+    1. Groq Cloud API   (api.groq.com, HTTPS - compressed BLURRED frame_red only)
+    2. Gemini 2.5 Flash (google-genai SDK - compressed BLURRED frame_red only)
     3. Local Offline    (deterministic rule-based engine + Prem's EN/HI/TA playbooks)
 
 Tracks `calls_made` vs `calls_avoided` so live telemetry proves 90%+ API call reduction!

@@ -1,10 +1,10 @@
 """
-Module 2 (Part F) — Harmful Weapon & Threat Detector (Gun / Knife / Sword / Grenade / Explosive)
+Module 2 (Part F) - Harmful Weapon & Threat Detector (Gun / Knife / Sword / Grenade / Explosive)
 
 Uses fine-tuned YOLO checkpoints auto-discovered from `data/models/`:
-  1. `weapon_gun_knife_yolo11n.{onnx,pt}` — YOLO11n fine-tuned on 36,808 gun/knife images
+  1. `weapon_gun_knife_yolo11n.{onnx,pt}` - YOLO11n fine-tuned on 36,808 gun/knife images
      (reported mAP@50: 0.964 overall | 0.984 gun | 0.944 knife)
-  2. `threat_detection_yolov8n.{onnx,pt}` — YOLOv8n fine-tuned for 4 threat classes:
+  2. `threat_detection_yolov8n.{onnx,pt}` - YOLOv8n fine-tuned for 4 threat classes:
      Gun, Explosive, Grenade, Knife (reported mAP@50: 0.811)
 
 Both models support custom re-training/fine-tuning via `scripts/train_weapons.py` to add

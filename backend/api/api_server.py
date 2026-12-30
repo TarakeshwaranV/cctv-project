@@ -1,5 +1,5 @@
 """
-FastAPI Backend Server — Frozen Gate G1 Contract + Live 24/7 Pipeline + Full Audit Suite
+FastAPI Backend Server - Frozen Gate G1 Contract + Live 24/7 Pipeline + Full Audit Suite
 
 Serves:
   - Camera registration, connectivity test, SQLite 24/7 persistence, privacy/detector toggles,
@@ -1303,7 +1303,7 @@ def _process_video_upload(
                 "frame_hits": ev["frame_hits"],
                 "cpi_score": ev["cpi_at_peak"],
                 "summary": (
-                    f"[{ev['first_indication_time'][:8]}–{ev['ended_at_time'][:8]}] "
+                    f"[{ev['first_indication_time'][:8]} to {ev['ended_at_time'][:8]}] "
                     f"{ev['summary']}"
                 ),
                 "evidence_url": (ev.get("evidence") or {}).get("peak_frame_url"),

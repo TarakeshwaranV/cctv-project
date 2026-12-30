@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WatchAI — Operator Login &amp; Sign Up</title>
+  <title>WatchAI</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     tailwind.config = {
@@ -94,113 +94,45 @@
     @media (prefers-reduced-motion: reduce) {
       .rec-pulse-dot { animation: none; }
     }
-    .spotlight-card {
-      position: relative;
-      overflow: hidden;
-      isolation: isolate;
-      background: linear-gradient(145deg, #ffffff 0%, #f3f4f6 55%, #fafafa 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(9, 9, 11, 0.04);
-      --spot-x: 50%;
-      --spot-y: 50%;
-      --spot-active: 0;
-    }
-    .spotlight-card::before {
-      content: "";
-      position: absolute;
+    #side-rays-canvas {
+      position: fixed;
       inset: 0;
-      border-radius: inherit;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      z-index: 1;
-      background: radial-gradient(
-        240px circle at var(--spot-x) var(--spot-y),
-        rgba(255, 255, 255, calc(0.85 * var(--spot-active))),
-        rgba(228, 228, 235, calc(0.28 * var(--spot-active))) 45%,
-        transparent 70%
-      );
-      transition: opacity 180ms ease-out;
-    }
-    .spotlight-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      padding: 1px;
-      border-radius: inherit;
-      pointer-events: none;
-      z-index: 2;
-      background: radial-gradient(
-        240px circle at var(--spot-x) var(--spot-y),
-        rgba(24, 24, 27, calc(0.32 * var(--spot-active))),
-        rgba(228, 228, 231, 0.95) 70%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
+      z-index: 0;
     }
   </style>
 </head>
-<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<body class="h-screen overflow-hidden bg-primary-container text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
 
-  <div class="min-h-screen flex flex-col">
+  <canvas id="side-rays-canvas" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
 
     <!-- Minimal Top Header -->
-    <header class="bg-surface/95 border-b border-outline-variant">
+    <header class="bg-primary-container/55 backdrop-blur-md border-b border-outline/20">
       <div class="max-w-7xl mx-auto w-full px-gutter-xl h-16 flex items-center justify-between gap-gutter-lg">
-        <a href="/" aria-label="WatchAI Home" class="inline-flex items-center text-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary">
+        <a href="../landing/Landing.html" aria-label="WatchAI Home" class="inline-flex items-center text-on-primary-container focus-visible:outline focus-visible:outline-1 focus-visible:outline-surface">
           <span class="w-2 h-2 rounded-full bg-error-light rec-pulse-dot mr-1.5 translate-y-[2px] shrink-0" aria-hidden="true"></span>
-          <span class="font-title text-headline-sm leading-none tracking-tight text-on-surface">WatchAI</span>
+          <span class="font-title text-headline-sm leading-none tracking-tight text-on-primary-container">WatchAI</span>
         </a>
 
         <div class="flex items-center gap-gutter-lg">
-          <a href="/" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-            ← Back to Overview
-          </a>
+          <a href="../landing/Landing.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-surface"><span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_back</span><span>Back to Overview</span></a>
         </div>
       </div>
     </header>
 
     <!-- Main Centered Auth Workspace -->
-    <main class="flex-1 flex items-center justify-center px-gutter-xl py-gutter-xl">
-      <div class="w-full max-w-5xl grid grid-cols-12 gap-gutter-xl items-stretch">
+    <main class="flex-1 min-h-0 flex items-center justify-center px-gutter-xl py-gutter-xs">
+      <div class="w-full max-w-lg mx-auto">
 
-        <!-- Left 5 Cols: Privacy-First Node Context -->
-        <aside class="col-span-5 spotlight-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-xl">
-          <div class="relative z-10 flex flex-col gap-gutter-md">
-            <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-full bg-surface ring-1 ring-outline-variant">
-              <span class="w-1.5 h-1.5 rounded-full bg-success inline-block" aria-hidden="true"></span>
-              <span class="font-mono text-mono-sm text-on-surface">LOCAL NODE · T4 TERMINAL</span>
-            </div>
-
-            <h1 class="font-headline text-headline-md text-on-surface text-balance">
-              On-site safety command, zero cloud video.
-            </h1>
-
-            <p class="font-body text-body-sm text-on-surface-variant text-pretty">
-              Sign in to monitor live crowd-pressure telemetry, hazard dispatches, and redacted forensic dossiers across your local camera feeds.
-            </p>
-          </div>
-
-          <div class="relative z-10 flex flex-col gap-gutter-sm pt-gutter-lg border-t border-outline-variant">
-            <div class="flex items-center justify-between">
-              <span class="font-body text-body-sm text-on-surface-variant">Active Streams</span>
-              <span class="font-mono text-mono-sm text-on-surface tabular-nums">24 / 24 ONLINE</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="font-body text-body-sm text-on-surface-variant">Inference Mode</span>
-              <span class="font-mono text-mono-sm text-success">ON-SITE · PII BLUR ON</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="font-body text-body-sm text-on-surface-variant">Audit Ledger</span>
-              <span class="font-mono text-mono-sm text-on-surface">SHA-256 VERIFIED</span>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Right 7 Cols: Login / Sign Up Card -->
-        <section aria-label="Operator Authentication" class="col-span-7 rounded-xl bg-surface ring-1 ring-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Centered Login / Sign Up Card -->
+        <section aria-label="Operator Authentication" class="w-full rounded-xl bg-surface/95 backdrop-blur-md ring-1 ring-outline-variant p-gutter-md shadow-2xl flex flex-col gap-gutter-sm">
 
           <!-- Segmented Auth Mode Switcher -->
-          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+          <div class="flex items-center justify-start gap-gutter-md border-b border-outline-variant pb-gutter-md">
             <div role="tablist" aria-label="Authentication mode" class="inline-flex p-1 rounded-lg bg-surface-container-low ring-1 ring-outline-variant">
               <button id="tab-signin" role="tab" aria-selected="true" data-auth-panel="panel-signin" type="button" class="auth-tab px-gutter-md py-gutter-xs rounded-md bg-surface text-on-surface font-label text-label-lg ring-1 ring-outline-variant transition-colors duration-state-change">
                 Sign In
@@ -209,11 +141,11 @@
                 Create Account
               </button>
             </div>
-            <span class="font-mono text-mono-sm text-on-surface-variant">SSO / OPERATOR KEY</span>
+
           </div>
 
           <!-- Panel 1: Sign In -->
-          <form id="panel-signin" class="auth-panel flex flex-col gap-gutter-md">
+          <form id="panel-signin" class="auth-panel flex flex-col gap-gutter-sm">
             <div class="flex flex-col gap-1">
               <h2 class="font-headline text-headline-sm text-on-surface">Sign in to WatchAI</h2>
               <p class="font-body text-body-sm text-on-surface-variant">Enter your operator credentials to open the live command dashboard.</p>
@@ -221,7 +153,7 @@
 
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-on-surface-variant">Operator ID or Work Email</span>
-              <input id="signin-email" type="email" required value="dispatcher.t4@watchai.ops" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="signin-email" type="email" required value="dispatcher.t4@watchai.ops" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </label>
 
             <label class="flex flex-col gap-gutter-xs">
@@ -229,48 +161,45 @@
                 <span class="font-label text-label-md text-on-surface-variant">Access Key</span>
                 <span class="font-label text-label-sm text-on-surface-variant">Hardware token optional</span>
               </div>
-              <input id="signin-password" type="password" required value="••••••••••••" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <input id="signin-password" type="password" required value="************" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             </label>
 
-            <div class="flex items-center justify-between pt-gutter-xs">
-              <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
-                <input type="checkbox" checked class="rounded border-outline-variant text-primary-container focus:ring-primary">
-                <span class="font-body text-body-sm text-on-surface-variant">Trust this workstation for 12h shift</span>
-              </label>
+            <div class="flex justify-end pt-gutter-xs">
+
               <a href="../landing/Landing.html#contact" class="font-label text-label-md text-on-surface hover:underline">Need access?</a>
             </div>
 
-            <div class="pt-gutter-sm flex items-center justify-between gap-gutter-md border-t border-outline-variant">
-              <span class="font-mono text-mono-sm text-on-surface-variant">ROLE · LEAD DISPATCHER</span>
+            <div class="pt-gutter-sm flex items-center justify-end gap-gutter-md border-t border-outline-variant">
+
               <a href="../command-atelier/CommandAtelier.html" class="inline-flex items-center px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary">
-                Enter Command Dashboard →
+                Enter Command Dashboard
               </a>
             </div>
           </form>
 
           <!-- Panel 2: Sign Up -->
-          <form id="panel-signup" hidden class="auth-panel flex flex-col gap-gutter-md">
+          <form id="panel-signup" hidden class="auth-panel flex flex-col gap-gutter-sm">
             <div class="flex flex-col gap-1">
               <h2 class="font-headline text-headline-sm text-on-surface">Create an operator account</h2>
               <p class="font-body text-body-sm text-on-surface-variant">Provision local command access for your terminal, transit hub, or port facility.</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="grid grid-cols-2 gap-gutter-sm">
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Full Name</span>
-                <input id="signup-name" type="text" required placeholder="Elena Rostova" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input id="signup-name" type="text" required placeholder="Elena Rostova" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               </label>
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Work Email</span>
-                <input id="signup-email" type="email" required placeholder="e.rostova@transit.ops" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input id="signup-email" type="email" required placeholder="e.rostova@transit.ops" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               </label>
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Facility / Site</span>
-                <input id="signup-site" type="text" required placeholder="Central Station · Concourse A" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input id="signup-site" type="text" required placeholder="Central Station - Concourse A" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               </label>
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Operator Role</span>
-                <select id="signup-role" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <select id="signup-role" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs text-body-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <option>Lead Dispatcher</option>
                   <option>Safety Operations</option>
                   <option>Systems Engineer</option>
@@ -278,25 +207,25 @@
               </label>
             </div>
 
-            <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="grid grid-cols-2 gap-gutter-sm">
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Access Key</span>
-                <input id="signup-password" type="password" required placeholder="Minimum 12 characters" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input id="signup-password" type="password" required placeholder="Minimum 12 characters" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               </label>
               <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Confirm Access Key</span>
-                <input id="signup-confirm" type="password" required placeholder="Re-enter key" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <input id="signup-confirm" type="password" required placeholder="Re-enter key" class="rounded-md bg-surface-container-lowest border border-outline-variant px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               </label>
             </div>
 
             <div id="signup-feedback" hidden class="p-gutter-sm rounded-md bg-surface-container-low ring-1 ring-outline-variant font-body text-body-sm text-success">
-              Operator profile provisioned. Redirecting to Command Dashboard…
+              Operator profile provisioned. Redirecting to Command Dashboard...
             </div>
 
-            <div class="pt-gutter-sm flex items-center justify-between gap-gutter-md border-t border-outline-variant">
-              <span class="font-mono text-mono-sm text-on-surface-variant">ON-SITE DIRECTORY SYNC</span>
+            <div class="pt-gutter-sm flex items-center justify-end gap-gutter-md border-t border-outline-variant">
+
               <a href="../command-atelier/CommandAtelier.html" class="inline-flex items-center px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary">
-                Create Operator Account →
+                Create Operator Account
               </a>
             </div>
           </form>
@@ -306,43 +235,165 @@
     </main>
 
     <!-- Minimal Footer -->
-    <footer class="border-t border-outline-variant bg-surface">
-      <div class="max-w-7xl mx-auto w-full px-gutter-xl py-gutter-md flex items-center justify-between">
-        <span class="font-body text-body-sm text-on-surface-variant">© 2026 WatchAI Early-Warning Systems.</span>
-        <span class="font-body text-body-sm text-on-surface-variant">On-site processing · Zero raw video stored</span>
+    <footer class="shrink-0 border-t border-outline/20 bg-primary-container/55 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto w-full px-gutter-xl py-gutter-sm flex items-center justify-between">
+        <span class="font-body text-body-sm text-surface-container">Copyright 2026 WatchAI</span>
+        <span class="font-mono text-mono-sm text-outline">OPERATOR PORTAL</span>
       </div>
     </footer>
   </div>
 
   <script>
     (function () {
-      // Spotlight card pointer tracking
-      var card = document.querySelector('.spotlight-card');
-      if (card) {
-        var rect = null, tx = 0, ty = 0, cx = 0, cy = 0, active = 0, raf = 0;
-        function tick() {
-          cx += (tx - cx) * 0.3;
-          cy += (ty - cy) * 0.3;
-          card.style.setProperty('--spot-x', cx.toFixed(1) + 'px');
-          card.style.setProperty('--spot-y', cy.toFixed(1) + 'px');
-          card.style.setProperty('--spot-active', active.toFixed(2));
-          if (active > 0.01 || Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) {
-            raf = requestAnimationFrame(tick);
-          } else {
-            raf = 0;
-          }
+      // SideRays volumetric background (top-right, #FFC46B + #96c8ff, dark mode)
+      var canvas = document.getElementById('side-rays-canvas');
+      if (canvas) {
+        var cfg = {
+          rayColor1: [1.0, 0.7686, 0.4196],   // #FFC46B
+          rayColor2: [0.5882, 0.7843, 1.0],   // #96c8ff
+          speed: 2.5,
+          intensity: 2.0,
+          spread: 2.0,
+          density: 5.0,
+          blend: 0.6,
+          sharpness: 0.5,
+          falloff: 1.6,
+          glow: 1.0,
+          mouseInfluence: 0.5
+        };
+
+        var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+        window.addEventListener('pointermove', function (e) {
+          pointer.tx = e.clientX / Math.max(window.innerWidth, 1);
+          pointer.ty = 1.0 - (e.clientY / Math.max(window.innerHeight, 1));
+        });
+
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var gl = canvas.getContext('webgl', { alpha: false, antialias: true }) || canvas.getContext('experimental-webgl');
+
+        function resizeCanvas() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+          canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+          if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
         }
-        card.addEventListener('pointermove', function (e) {
-          rect = card.getBoundingClientRect();
-          tx = e.clientX - rect.left;
-          ty = e.clientY - rect.top;
-          active = 1;
-          if (!raf) raf = requestAnimationFrame(tick);
-        });
-        card.addEventListener('pointerleave', function () {
-          active = 0;
-          if (!raf) raf = requestAnimationFrame(tick);
-        });
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        if (gl) {
+          var vsSrc = 'attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }';
+          var fsSrc = [
+            'precision highp float;',
+            'uniform vec2 uRes;',
+            'uniform float uTime;',
+            'uniform float uIntro;',
+            'uniform vec2 uMouse;',
+            'uniform vec3 uCol1;',
+            'uniform vec3 uCol2;',
+            'void main() {',
+            '  vec2 uv = gl_FragCoord.xy / uRes;',
+            '  float aspect = uRes.x / max(uRes.y, 1.0);',
+            '  vec2 origin = vec2(1.06, 1.08) + (uMouse - 0.5) * vec2(-0.14, -0.10) * 0.5;',
+            '  vec2 d = uv - origin;',
+            '  d.x *= aspect;',
+            '  float dist = length(d);',
+            '  float angle = atan(d.y, d.x);',
+            '  float t = uTime * 0.25 * 2.5;',
+            '  float r1 = sin(angle * 5.0 * 2.0 + t * 0.85) * 0.5 + 0.5;',
+            '  float r2 = sin(angle * 9.0 * 2.0 - t * 0.55 + 1.7) * 0.5 + 0.5;',
+            '  float r3 = sin(angle * 14.0 + t * 1.15 + 3.1) * 0.5 + 0.5;',
+            '  float rays = mix(r1, r2, 0.5) * 0.72 + r3 * 0.28;',
+            '  rays = pow(clamp(rays, 0.0, 1.0), 1.0 + 0.5 * 2.0);',
+            '  float atten = exp(-dist * 1.6 * 0.85);',
+            '  float coreGlow = exp(-dist * 2.6) * 0.65;',
+            '  vec3 rayCol = mix(uCol1, uCol2, clamp(0.6 * 0.65 + sin(angle * 3.0 + t * 0.4) * 0.35, 0.0, 1.0));',
+            '  vec3 bg = vec3(0.035, 0.035, 0.043);',
+            '  vec3 col = bg + rayCol * (rays * atten * 0.95 + coreGlow) * 1.15 * uIntro;',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+          ].join('\n');
+
+          function compile(type, src) {
+            var s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            return s;
+          }
+          var prog = gl.createProgram();
+          gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+          gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+          gl.linkProgram(prog);
+          gl.useProgram(prog);
+
+          var buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+          var loc = gl.getAttribLocation(prog, 'aPos');
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+          var uRes = gl.getUniformLocation(prog, 'uRes');
+          var uTime = gl.getUniformLocation(prog, 'uTime');
+          var uIntro = gl.getUniformLocation(prog, 'uIntro');
+          var uMouse = gl.getUniformLocation(prog, 'uMouse');
+          var uCol1 = gl.getUniformLocation(prog, 'uCol1');
+          var uCol2 = gl.getUniformLocation(prog, 'uCol2');
+
+          gl.uniform3fv(uCol1, cfg.rayColor1);
+          gl.uniform3fv(uCol2, cfg.rayColor2);
+
+          var start = performance.now();
+          function renderGL(now) {
+            var elapsed = (now - start) * 0.001;
+            var intro = Math.min(elapsed / 0.85, 1.0);
+            pointer.x += (pointer.tx - pointer.x) * 0.06;
+            pointer.y += (pointer.ty - pointer.y) * 0.06;
+            gl.uniform2f(uRes, canvas.width, canvas.height);
+            gl.uniform1f(uTime, reducedMotion ? 2.4 : elapsed);
+            gl.uniform1f(uIntro, reducedMotion ? 1.0 : intro);
+            gl.uniform2f(uMouse, pointer.x, pointer.y);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            if (!reducedMotion) requestAnimationFrame(renderGL);
+          }
+          requestAnimationFrame(renderGL);
+        } else {
+          // Graceful Canvas2D fallback if WebGL is unavailable
+          var ctx = canvas.getContext('2d');
+          var t0 = performance.now();
+          function render2D(now) {
+            var w = canvas.width, h = canvas.height;
+            var sec = reducedMotion ? 1.5 : (now - t0) * 0.001;
+            ctx.fillStyle = '#09090B';
+            ctx.fillRect(0, 0, w, h);
+            var ox = w * 1.04, oy = -h * 0.04;
+            var g1 = ctx.createRadialGradient(ox, oy, 10, ox, oy, Math.max(w, h) * 1.1);
+            g1.addColorStop(0, 'rgba(255, 196, 107, 0.42)');
+            g1.addColorStop(0.42, 'rgba(150, 200, 255, 0.22)');
+            g1.addColorStop(1, 'rgba(9, 9, 11, 0)');
+            ctx.fillStyle = g1;
+            ctx.fillRect(0, 0, w, h);
+            for (var i = 0; i < 6; i++) {
+              var ang = 2.15 + i * 0.16 + Math.sin(sec * 0.9 + i) * 0.03;
+              ctx.save();
+              ctx.translate(ox, oy);
+              ctx.rotate(ang);
+              var grad = ctx.createLinearGradient(0, 0, Math.max(w, h) * 1.3, 0);
+              grad.addColorStop(0, i % 2 === 0 ? 'rgba(255,196,107,0.22)' : 'rgba(150,200,255,0.20)');
+              grad.addColorStop(1, 'rgba(9,9,11,0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(0, -18);
+              ctx.lineTo(Math.max(w, h) * 1.3, -110);
+              ctx.lineTo(Math.max(w, h) * 1.3, 110);
+              ctx.lineTo(0, 18);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            if (!reducedMotion) requestAnimationFrame(render2D);
+          }
+          requestAnimationFrame(render2D);
+        }
       }
 
       // Auth Tab Switching
@@ -365,6 +416,12 @@
       }
       tabs.forEach(function (t) {
         t.addEventListener('click', function () { switchAuth(t.getAttribute('data-auth-panel')); });
+      });
+
+      document.querySelectorAll('a[href*="Command"]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          try { sessionStorage.setItem('watchai_show_tutorial', '1'); } catch (e) {}
+        });
       });
     })();
   </script>

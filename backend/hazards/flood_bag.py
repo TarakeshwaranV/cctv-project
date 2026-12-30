@@ -1,5 +1,5 @@
 """
-Module 2 (Part D) — Waterlogging Anomaly & Unattended / Lost Goods Detector
+Module 2 (Part D) - Waterlogging Anomaly & Unattended / Lost Goods Detector
 
   - Waterlogging: detects abnormal low-saturation reflective standing-water patches
     across the lower ground plane (color + smoothness + specular reflection pockets),

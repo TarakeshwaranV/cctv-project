@@ -1,5 +1,5 @@
 """
-Module 2 (Part E) — Violence / Fight & Stampede-Panic Detector (Zero Extra Neural Models!)
+Module 2 (Part E) - Violence / Fight & Stampede-Panic Detector (Zero Extra Neural Models!)
 
 Reuses:
   1. `yolo26n-pose` 17-keypoint poses already computed by `FallDetector`:

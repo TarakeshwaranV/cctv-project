@@ -2,7 +2,7 @@
 
 For every 24/7 live camera:
   - Keeps a rolling `pre_seconds` ring buffer of JPEG-compressed **redacted** frames
-    (`frame_red` ONLY — raw unredacted frames never touch disk or clips).
+    (`frame_red` ONLY - raw unredacted frames never touch disk or clips).
   - When a confirmed alert fires, snapshots the last `pre_seconds` frames and keeps
     collecting `post_seconds` of incoming frames, then encodes a compact browser-playable
     H.264 MP4 (`yuv420p`, `+faststart`) in a background worker thread.

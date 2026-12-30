@@ -1,5 +1,5 @@
 """
-Module 1 (Part B) — Crowd Pressure Index (CPI) & Surge Forecast Engine (Task A11)
+Module 1 (Part B) - Crowd Pressure Index (CPI) & Surge Forecast Engine (Task A11)
 Owner: TarakeshwaranV (Member A, 75% Backend)
 
 Exact Locked Formula (all 4 terms normalized to [0, 1]; default w1+w2+w3+w4 = 100):
@@ -147,7 +147,7 @@ class CPIEngine:
                 confidence=round(min(0.99, cpi_score / 100.0), 2),
                 cpi_score=cpi_score,
                 summary=(
-                    f"{htype.value.replace('_', ' ').title()} risk (CPI {cpi_score:.1f}) — "
+                    f"{htype.value.replace('_', ' ').title()} risk (CPI {cpi_score:.1f}) - "
                     f"{people_count} people ({rho:.2f}/m²), turbulence {flow_stats.turbulence_tau_flow:.2f}"
                     + (f", ETA critical {eta_min:.1f} min." if eta_min is not None else ".")
                 ),

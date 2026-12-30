@@ -1,10 +1,10 @@
 """Unified Fine-Tuning Pipeline for ALL WatchAI CCTV Hazard Models.
 
 Runs transfer-learning fine-tuning for any subset of models whose YOLO `data.yaml` exists:
-  1. `weapons`      — Gun / Knife / Sword / Rifle / Grenade / Explosive (base: weapon_gun_knife_yolo11n.pt)
-  2. `fire_smoke`   — Fire & Early Smoke + negative CCTV backgrounds (base: fire_smoke_yolov8n.pt)
-  3. `waterlogging` — Standing water / flooded road segmentation or detection (base: yolo11n-seg.pt or yolo11n.pt)
-  4. `crowd_person` — High-density CCTV person & lost-goods detector (base: yolo26n.pt)
+  1. `weapons` - Gun / Knife / Sword / Rifle / Grenade / Explosive (base: weapon_gun_knife_yolo11n.pt)
+  2. `fire_smoke` - Fire & Early Smoke + negative CCTV backgrounds (base: fire_smoke_yolov8n.pt)
+  3. `waterlogging` - Standing water / flooded road segmentation or detection (base: yolo11n-seg.pt or yolo11n.pt)
+  4. `crowd_person` - High-density CCTV person & lost-goods detector (base: yolo26n.pt)
 
 Automatically evaluates real validation metrics (mAP@50, mAP@50-95, Precision, Recall),
 exports ONNX @480 for fast CPU inference, and writes `data/reports/finetune_all_summary.json`.
@@ -72,7 +72,7 @@ def main() -> None:
 
     use_cuda = torch.cuda.is_available()
     device = 0 if use_cuda else "cpu"
-    print(f"Hardware: {torch.cuda.get_device_name(0) if use_cuda else 'CPU (slow — prefer Colab T4 GPU)'}")
+    print(f"Hardware: {torch.cuda.get_device_name(0) if use_cuda else 'CPU (slow - prefer Colab T4 GPU)'}")
 
     selected: List[str] = args.only if args.only else list(DEFAULT_JOBS.keys())
     report: Dict[str, Dict] = {}

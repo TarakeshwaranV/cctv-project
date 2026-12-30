@@ -25,6 +25,11 @@ const screenFiles: Record<string, string> = {
     "command-minimal",
     "CommandMinimal.html"
   ),
+  "/screens/tutorial/TutorialModal.html": resolve(
+    screensDirectory,
+    "tutorial",
+    "TutorialModal.html"
+  ),
   "/screens/command-atelier/CommandAtelier.html": resolve(
     screensDirectory,
     "command-minimal",
@@ -52,6 +57,8 @@ const imageFiles: Record<string, string> = {
     imagesDirectory,
     "cap_crowd_spillover_boxed.jpg"
   ),
+  "/images/cap_blocked_exit.jpg": resolve(imagesDirectory, "cap_blocked_exit.jpg"),
+  "/images/cap_waterlogging.jpg": resolve(imagesDirectory, "cap_waterlogging.jpg"),
 };
 const staticFiles = { ...screenFiles, ...imageFiles };
 const landingPath = "/screens/landing/Landing.html";

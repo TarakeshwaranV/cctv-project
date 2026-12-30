@@ -140,9 +140,9 @@
       setText(entry[0], entry[2]);
       setText(entry[1], entry[2]);
     });
-    setText("audit-cpi-thresholds", "Warn 40 · High 70 · Crit 85");
+    setText("audit-cpi-thresholds", "Warn 40 - High 70 - Crit 85");
     setText("audit-people-peak-caption", "Peak " +
-      String(peakPeopleFrame.people_count || 0) + " · " +
+      String(peakPeopleFrame.people_count || 0) + " - " +
       Number(peakPeopleFrame.density_rho_per_m2 || 0).toFixed(2) + " / m²");
   }
 
@@ -228,11 +228,11 @@
       item.image.alt = time + " analysis frame";
       const label = item.card.querySelector(".font-label.text-label-md");
       const detail = item.card.querySelector(".font-body.text-body-sm.text-on-surface-variant");
-      if (label) label.textContent = time + (alert ? " · " + String(alert.hazard_type).replace(/_/g, " ") : " · Frame review");
+      if (label) label.textContent = time + (alert ? " - " + String(alert.hazard_type).replace(/_/g, " ") : " - Frame review");
       if (detail) {
-        detail.textContent = (alert ? String(alert.severity || "INFO") + " · " : "") +
-          Number(frame.people_count || 0) + " people · CPI " +
-          Number(frame.cpi_score || 0).toFixed(1) + " · " +
+        detail.textContent = (alert ? String(alert.severity || "INFO") + " - " : "") +
+          Number(frame.people_count || 0) + " people - CPI " +
+          Number(frame.cpi_score || 0).toFixed(1) + " - " +
           Number(frame.density_rho_per_m2 || 0).toFixed(2) + " / m²";
       }
     });
@@ -265,7 +265,7 @@
     });
     const hazardBreakdown = Object.keys(hazardCounts).map(function (label) {
       return label + " " + hazardCounts[label];
-    }).join(" · ") || "No hazards detected";
+    }).join(" - ") || "No hazards detected";
 
     let warnSeconds = 0;
     let highSeconds = 0;
@@ -279,13 +279,12 @@
     const elevatedSeconds = Math.round(warnSeconds + highSeconds);
 
     replaceReportText(reportReference, filename);
-    document.title = filename + " — Analysis Audit Report";
-    setText("audit-video-title", filename + " — Safety Audit");
-    setText("audit-video-subtitle", "Local video upload · Frame-by-frame analysis");
+    setText("audit-video-title", filename + " - Safety Audit");
+    setText("audit-video-subtitle", "Local video upload - Frame-by-frame analysis");
     setText("audit-status-badge", "COMPLETE");
     setText("audit-reference", "Ref: " + reportReference);
     setText("audit-generated-at", "Generated " + new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC");
-    setText("audit-recording-value", formatTime(duration) + " · " + processed + " frames");
+    setText("audit-recording-value", formatTime(duration) + " - " + processed + " frames");
     setText("audit-recording-detail", filename);
     setText("audit-coverage-value", coverage + "% reviewed");
     setText("audit-coverage-detail", processed + " of " + total + " frames analyzed");
@@ -296,18 +295,18 @@
     setText("audit-peak-people", String(peakPeople));
     setText("audit-peak-people-time", "at " + formatTime(peakPeopleFrame.timestamp_sec || 0));
     setText("audit-peak-density", peakDensity.toFixed(2) + " / m²");
-    setText("audit-density-note", "Peak estimate · uncalibrated zone");
-    setText("audit-peak-cpi", peakCpi.toFixed(1) + " · " + severity);
+    setText("audit-density-note", "Peak estimate - uncalibrated zone");
+    setText("audit-peak-cpi", peakCpi.toFixed(1) + " - " + severity);
     setText("audit-cpi-note", "Critical threshold at 85");
     setText("audit-event-count", String(alerts.length));
     setText("audit-event-breakdown", hazardBreakdown);
     setText("audit-elevated-time", elevatedSeconds + "s total");
-    setText("audit-elevated-detail", Math.round(warnSeconds) + "s Warn · " + Math.round(highSeconds) + "s High/Critical");
+    setText("audit-elevated-detail", Math.round(warnSeconds) + "s Warn - " + Math.round(highSeconds) + "s High/Critical");
     setText("audit-estimate-note", "People counts and density are automated estimates; zone calibration was not supplied with this upload.");
     setText("audit-setting-recording", filename + " (" + formatTime(duration) + ")");
     setText("audit-setting-zone", "Not configured for uploaded video");
     setText("audit-setting-coverage", coverage + "% of readable frames reviewed");
-    setText("audit-setting-frames", processed + " frames · " + Number(result.fps || 0).toFixed(2) + " FPS");
+    setText("audit-setting-frames", processed + " frames - " + Number(result.fps || 0).toFixed(2) + " FPS");
     setText("audit-evidence-heading", "4. Key Visual Evidence");
     setText("audit-evidence-note", "Loading annotated preview frames...");
 
@@ -320,7 +319,7 @@
     }
     exportButtons.forEach(function (button) { button.disabled = false; });
     if (verifyButton) verifyButton.disabled = false;
-    setStatus("Report populated from the uploaded video analysis.", "ANALYSIS · UNSIGNED");
+    setStatus("Report populated from the uploaded video analysis.", "ANALYSIS - UNSIGNED");
   }
 
   function showUnavailable(message) {
@@ -388,8 +387,8 @@
           throw new Error("The selected video analysis is not available.");
         }
         setStatus(
-          "Analysis " + String(payload.status) + " · " +
-            Number(payload.progress || 0) + "% · " +
+          "Analysis " + String(payload.status) + " - " +
+            Number(payload.progress || 0) + "% - " +
             Number(payload.processed_frames || 0) + " of " +
             Number(payload.total_frames || 0) + " frames",
           "PROCESSING"
@@ -419,7 +418,7 @@
       return;
     }
     if (event.target.closest("#verify-chain-btn")) {
-      setStatus("No cryptographic audit signature is attached to this local demo analysis.", "ANALYSIS · UNSIGNED");
+      setStatus("No cryptographic audit signature is attached to this local demo analysis.", "ANALYSIS - UNSIGNED");
     }
   });
 

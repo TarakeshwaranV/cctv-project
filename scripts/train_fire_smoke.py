@@ -1,5 +1,5 @@
 """
-Local RTX 2050 (4 GB VRAM) Fine-Tuning Script — YOLOv8n Fire & Early Smoke (D-Fire)
+Local RTX 2050 (4 GB VRAM) Fine-Tuning Script - YOLOv8n Fire & Early Smoke (D-Fire)
 ===================================================================================
 Usage:
   1. Download D-Fire (or Roboflow YOLO-format fire+smoke dataset) into a local folder:

@@ -1,5 +1,5 @@
 """
-Module 2 (Part C) — Polygon Blocked-Exit & Restricted-Entry Monitor
+Module 2 (Part C) - Polygon Blocked-Exit & Restricted-Entry Monitor
 
 Uses Shapely point-in-polygon tests on each object's bottom-center ground coordinate
 (cx, y2) inside operator-drawn normalized [0..1] polygons:

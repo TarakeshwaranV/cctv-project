@@ -1,5 +1,5 @@
 """
-Module 2 (Part B) — Human Fall & Prolonged Immobility Detector
+Module 2 (Part B) - Human Fall & Prolonged Immobility Detector
 
 Combines:
   1. YOLO26n-pose / YOLO11n-pose / YOLOv8n-pose 17-keypoint torso angle

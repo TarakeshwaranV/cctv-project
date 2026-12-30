@@ -1,5 +1,5 @@
 """
-Module 4 (Part D) — Cross-Camera Spillover & Anonymous Appearance Correlation (Task A16)
+Module 4 (Part D) - Cross-Camera Spillover & Anonymous Appearance Correlation (Task A16)
 Owner: TarakeshwaranV (Member A, 75% Backend)
 
 Links crowd surges across connected cameras (`linked_camera_ids`) within window `Delta_t`

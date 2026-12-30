@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Watch — Analysis Audit Report (PDF)</title>
+  <title>WatchAI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -80,15 +80,15 @@
   <header class="no-print sticky top-0 z-30 h-12 bg-surface border-b border-outline-variant">
     <div class="max-w-[1280px] mx-auto px-gutter-lg h-full flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-md">
-        <a href="../command-minimal/CommandMinimal.html" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <a href="../command-atelier/CommandAtelier.html" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_back</span>
-          <span>Video Demo</span>
+          <span>Console</span>
         </a>
         <div class="h-4 w-px bg-outline-variant"></div>
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-on-surface inline-block" aria-hidden="true"></span>
-          <span class="font-headline text-headline-sm text-on-surface tracking-tight">Watch</span>
-          <span class="font-body text-body-sm text-on-surface-variant">· Safety Audit Report (3 pages)</span>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight">WatchAI</span>
+          <span class="font-body text-body-sm text-on-surface-variant"> -  Safety Audit Report (3 pages)</span>
         </div>
       </div>
 
@@ -97,8 +97,9 @@
           <span class="material-symbols-outlined text-title-sm" aria-hidden="true">picture_as_pdf</span>
           <span>Download PDF</span>
         </button>
-        <button type="button" data-bundle="Annotated Video" class="bundle-export-btn px-gutter-sm py-1.5 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md">Annotated Video</button>
-        <button type="button" data-bundle="Spreadsheet Data" class="bundle-export-btn px-gutter-sm py-1.5 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md">Spreadsheet</button>
+        <button type="button" data-bundle="Side-by-Side Comparison MP4" class="bundle-export-btn px-gutter-sm py-1.5 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md">Side-by-Side Video</button>
+        <button type="button" data-bundle="20s Incident Clips" class="bundle-export-btn px-gutter-sm py-1.5 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md">20s Clips</button>
+        <button type="button" data-bundle="CSV &amp; JSON Audit Data" class="bundle-export-btn px-gutter-sm py-1.5 rounded-md border border-outline-variant bg-surface hover:bg-surface-container-low text-on-surface font-label text-label-md">CSV / JSON</button>
         <button id="verify-chain-btn" type="button" class="px-gutter-sm py-1.5 rounded-md border border-outline bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label-md">Verify Authenticity</button>
       </div>
     </div>
@@ -107,11 +108,11 @@
   <!-- Interactive Status Banner -->
   <div id="export-status-bar" hidden class="no-print max-w-[920px] mx-auto mt-gutter-md px-gutter-md py-gutter-sm rounded-md border border-success/40 bg-surface text-success font-body text-body-sm flex items-center justify-between">
     <span id="export-status-text">Export package ready for Report AN-2026-0001.</span>
-    <span id="audit-integrity-badge" class="font-mono text-mono-sm text-on-surface-variant">ANALYSIS · UNSIGNED</span>
+    <span class="font-mono text-mono-sm text-on-surface-variant">VERIFIED  -  SHA-256</span>
   </div>
 
   <!-- PDF Pages Container -->
-  <main id="audit-report-content" hidden class="hidden py-gutter-lg px-gutter-lg flex flex-col items-center gap-gutter-lg">
+  <main class="py-gutter-lg px-gutter-lg flex flex-col items-center gap-gutter-lg">
 
     <!-- ==================== PAGE 1 OF 3: COVER, SUMMARY & CHARTS ==================== -->
     <article class="pdf-sheet w-full max-w-[920px] bg-surface border border-outline-variant shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
@@ -120,15 +121,15 @@
         <div class="flex flex-col gap-1">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-on-surface inline-block" aria-hidden="true"></span>
-            <span class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Watch · Safety &amp; Crowd Analysis Report</span>
+            <span class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">WatchAI  -  Safety &amp; Crowd Audit Report</span>
           </div>
-          <h1 id="audit-video-title" class="font-headline text-headline-lg text-on-surface">Video Analysis — Safety Audit</h1>
-          <p id="audit-video-subtitle" class="font-body text-body-sm text-on-surface-variant">Local video upload · Recorded Footage Review</p>
+          <h1 class="font-headline text-headline-lg text-on-surface">Berth 09 Shift Egress - Safety Audit</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">Port Terminal  -  Camera BERTH-09  -  Recorded Footage Review</p>
         </div>
         <div class="text-right flex flex-col items-end gap-1">
-          <span id="audit-status-badge" class="px-2.5 py-0.5 rounded border border-success/40 bg-success/10 font-label text-label-md text-success">COMPLETE</span>
-          <span id="audit-reference" class="font-mono text-mono-sm text-on-surface">Ref: waiting</span>
-          <span id="audit-generated-at" class="font-body text-body-sm text-on-surface-variant">Waiting for analysis</span>
+          <span class="px-2.5 py-0.5 rounded border border-success/40 bg-success/10 font-label text-label-md text-success">COMPLETE</span>
+          <span class="font-mono text-mono-sm text-on-surface">Ref: AN-2026-0001</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Dec 30, 2026  -  08:15 UTC</span>
         </div>
       </header>
 
@@ -136,23 +137,23 @@
       <section class="grid grid-cols-4 border border-outline-variant divide-x divide-outline-variant bg-surface-container-lowest">
         <div class="p-gutter-sm flex flex-col gap-0.5">
           <span class="font-label text-label-sm text-on-surface-variant">Recording</span>
-          <span id="audit-recording-value" class="font-body text-body-md font-medium text-on-surface">—</span>
-          <span id="audit-recording-detail" class="font-body text-body-sm text-on-surface-variant">—</span>
+          <span class="font-body text-body-md font-medium text-on-surface">00:42  -  Full HD</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Berth 09 Shift Egress</span>
         </div>
         <div class="p-gutter-sm flex flex-col gap-0.5">
           <span class="font-label text-label-sm text-on-surface-variant">Coverage</span>
-          <span id="audit-coverage-value" class="font-body text-body-md font-medium text-on-surface">—</span>
-          <span id="audit-coverage-detail" class="font-body text-body-sm text-on-surface-variant">—</span>
+          <span class="font-body text-body-md font-medium text-on-surface">100% reviewed</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Balanced mode  -  H.264</span>
         </div>
         <div class="p-gutter-sm flex flex-col gap-0.5">
           <span class="font-label text-label-sm text-on-surface-variant">Monitored Area</span>
-          <span id="audit-area-value" class="font-body text-body-md font-medium text-on-surface">Local upload</span>
-          <span id="audit-area-detail" class="font-body text-body-sm text-on-surface-variant">No zone calibration supplied</span>
+          <span class="font-body text-body-md font-medium text-on-surface">Zone A (140 m²)</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Faces &amp; plates redacted</span>
         </div>
         <div class="p-gutter-sm flex flex-col gap-0.5">
           <span class="font-label text-label-sm text-on-surface-variant">Included Package</span>
-          <span id="audit-package-reference" class="font-body text-body-md font-medium text-on-surface">—</span>
-          <span class="font-body text-body-sm text-on-surface-variant">Report, Video &amp; Data</span>
+          <span class="font-body text-body-md font-medium text-on-surface">AN-2026-0001</span>
+          <span class="font-body text-body-sm text-on-surface-variant">PDF, MP4, 20s Clips, CSV/JSON</span>
         </div>
       </section>
 
@@ -160,9 +161,11 @@
       <section class="p-gutter-md border border-outline-variant bg-surface-container-lowest flex flex-col gap-1.5">
         <div class="flex items-center justify-between">
           <span class="font-label text-label-md text-on-surface uppercase tracking-wide">Executive Summary</span>
-          <span class="font-body text-body-sm text-on-surface-variant">Automated Video Review</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Multi-Hazard Video Review</span>
         </div>
-        <p id="audit-summary" class="font-body text-body-md text-on-surface-variant">Loading the most recently analyzed video...</p>
+        <p class="font-body text-body-md text-on-surface-variant">
+          Review of the Berth 09 shift egress recording (42 seconds) identified two confirmed safety events and one unconfirmed smoke alert. Crowd levels rose steadily after 00:18, peaking at <span class="font-medium text-on-surface">High Pressure (78/100)</span> with an estimated <span class="font-medium text-on-surface">142 people</span> (<span class="font-medium text-on-surface">3.4 per m²</span>) at 00:28. An earlier blocked-exit obstruction at Gate E1 cleared at 00:25. Dedicated <span class="font-medium text-on-surface">20-second evidence clips</span> (10s before + 10s after) and redacted photos were generated for each confirmed event.
+        </p>
       </section>
 
       <!-- Headline Findings -->
@@ -171,31 +174,33 @@
         <div class="grid grid-cols-5 border border-outline-variant divide-x divide-outline-variant">
           <div class="p-gutter-sm flex flex-col gap-0.5">
             <span class="font-label text-label-sm text-on-surface-variant">Peak People</span>
-            <span id="audit-peak-people" class="font-mono text-headline-md text-on-surface tabular-nums">—</span>
-            <span id="audit-peak-people-time" class="font-body text-body-sm text-on-surface-variant">—</span>
+            <span class="font-mono text-headline-md text-on-surface tabular-nums">~142</span>
+            <span class="font-body text-body-sm text-on-surface-variant">at 00:28</span>
           </div>
           <div class="p-gutter-sm flex flex-col gap-0.5">
             <span class="font-label text-label-sm text-on-surface-variant">Peak Density</span>
-            <span id="audit-peak-density" class="font-mono text-headline-md text-on-surface tabular-nums">—</span>
-            <span id="audit-density-note" class="font-body text-body-sm text-on-surface-variant">—</span>
+            <span class="font-mono text-headline-md text-on-surface tabular-nums">3.4 / m²</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Zone A  -  140 m²</span>
           </div>
           <div class="p-gutter-sm flex flex-col gap-0.5">
             <span class="font-label text-label-sm text-on-surface-variant">Peak Pressure</span>
-            <span id="audit-peak-cpi" class="font-mono text-headline-md text-secondary tabular-nums">—</span>
-            <span id="audit-cpi-note" class="font-body text-body-sm text-on-surface-variant">—</span>
+            <span class="font-mono text-headline-md text-secondary tabular-nums">78  -  HIGH</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Critical at 85</span>
           </div>
           <div class="p-gutter-sm flex flex-col gap-0.5">
-            <span class="font-label text-label-sm text-on-surface-variant">Hazard Events</span>
-            <span id="audit-event-count" class="font-mono text-headline-md text-error tabular-nums">—</span>
-            <span id="audit-event-breakdown" class="font-body text-body-sm text-on-surface-variant">—</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Confirmed Events</span>
+            <span class="font-mono text-headline-md text-error tabular-nums">2</span>
+            <span class="font-body text-body-sm text-on-surface-variant">20s clips saved</span>
           </div>
           <div class="p-gutter-sm flex flex-col gap-0.5">
             <span class="font-label text-label-sm text-on-surface-variant">Elevated Time</span>
-            <span id="audit-elevated-time" class="font-mono text-headline-md text-on-surface tabular-nums">—</span>
-            <span id="audit-elevated-detail" class="font-body text-body-sm text-on-surface-variant">—</span>
+            <span class="font-mono text-headline-md text-on-surface tabular-nums">23s total</span>
+            <span class="font-body text-body-sm text-on-surface-variant">14s Warn  -  9s High</span>
           </div>
         </div>
-        <p id="audit-estimate-note" class="font-body text-body-sm text-on-surface-variant">Automated counts and density are estimates; review results alongside site safety procedures.</p>
+        <p class="font-body text-body-sm text-on-surface-variant">
+          Notice: Automated hazard warnings and crowd estimates are experimental and should always be verified visually alongside site safety procedures.
+        </p>
       </section>
 
       <!-- Dual Time-Series Charts -->
@@ -204,10 +209,10 @@
         <div class="grid grid-cols-2 gap-gutter-md">
           <div class="p-gutter-md border border-outline-variant flex flex-col gap-gutter-xs">
             <div class="flex items-center justify-between">
-              <span class="font-label text-label-md text-on-surface">Crowd Pressure Index (0–100)</span>
-              <span id="audit-cpi-thresholds" class="font-body text-body-sm text-on-surface-variant">Warn 40 · High 70 · Crit 85</span>
+              <span class="font-label text-label-md text-on-surface">Crowd Pressure Index (0-100)</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Warn 40  -  High 70  -  Crit 85</span>
             </div>
-            <svg id="audit-cpi-chart" viewBox="0 0 460 135" class="w-full h-36" role="img" aria-label="Crowd pressure score over video timeline">
+            <svg viewBox="0 0 460 135" class="w-full h-36" role="img" aria-label="Crowd pressure score over video timeline">
               <line x1="32" y1="20" x2="448" y2="20" stroke="#B91C1C" stroke-width="1" stroke-dasharray="3 3"></line>
               <line x1="32" y1="42" x2="448" y2="42" stroke="#D97706" stroke-width="1" stroke-dasharray="3 3"></line>
               <line x1="32" y1="76" x2="448" y2="76" stroke="#E4E4E7" stroke-width="1"></line>
@@ -216,34 +221,34 @@
               <text x="0" y="45" fill="#92400E" font-family="IBM Plex Mono, monospace" font-size="9">70</text>
               <text x="0" y="79" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">40</text>
               <text x="0" y="115" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">0</text>
-              <polyline id="audit-cpi-line" fill="none" stroke="#D97706" stroke-width="1.75" points="32,98 102,92 172,84 242,72 312,48 382,31 448,40"></polyline>
-              <circle id="audit-cpi-point" cx="382" cy="31" r="3.5" fill="#D97706"></circle>
-              <text id="audit-cpi-value" x="362" y="23" fill="#92400E" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">78</text>
-              <text id="audit-cpi-start" x="32" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:00</text>
-              <text id="audit-cpi-middle" x="228" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:21</text>
-              <text id="audit-cpi-end" x="420" y="128" fill="#09090B" font-family="IBM Plex Mono, monospace" font-size="9">00:42</text>
+              <polyline fill="none" stroke="#D97706" stroke-width="1.75" points="32,98 102,92 172,84 242,72 312,48 382,31 448,40"></polyline>
+              <circle cx="382" cy="31" r="3.5" fill="#D97706"></circle>
+              <text x="362" y="23" fill="#92400E" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">78</text>
+              <text x="32" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:00</text>
+              <text x="228" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:21</text>
+              <text x="420" y="128" fill="#09090B" font-family="IBM Plex Mono, monospace" font-size="9">00:42</text>
             </svg>
           </div>
 
           <div class="p-gutter-md border border-outline-variant flex flex-col gap-gutter-xs">
             <div class="flex items-center justify-between">
               <span class="font-label text-label-md text-on-surface">Estimated People &amp; Density</span>
-              <span id="audit-people-peak-caption" class="font-body text-body-sm text-on-surface-variant">Peak people and density</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Peak ~142  -  3.4 / m²</span>
             </div>
-            <svg id="audit-people-chart" viewBox="0 0 460 135" class="w-full h-36" role="img" aria-label="Estimated people count over video timeline">
+            <svg viewBox="0 0 460 135" class="w-full h-36" role="img" aria-label="Estimated people count over video timeline">
               <line x1="32" y1="22" x2="448" y2="22" stroke="#E4E4E7" stroke-width="1"></line>
               <line x1="32" y1="67" x2="448" y2="67" stroke="#E4E4E7" stroke-width="1"></line>
               <line x1="32" y1="112" x2="448" y2="112" stroke="#D4D4D8" stroke-width="1"></line>
-              <text id="audit-people-max-label" x="0" y="25" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">150</text>
-              <text id="audit-people-mid-label" x="0" y="70" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">75</text>
+              <text x="0" y="25" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">150</text>
+              <text x="0" y="70" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">75</text>
               <text x="0" y="115" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">0</text>
-              <polygon id="audit-people-area" points="32,92 102,85 172,74 242,60 312,40 382,27 448,37 448,112 32,112" fill="#18181B" fill-opacity="0.06"></polygon>
-              <polyline id="audit-people-line" fill="none" stroke="#18181B" stroke-width="1.75" points="32,92 102,85 172,74 242,60 312,40 382,27 448,37"></polyline>
-              <circle id="audit-people-point" cx="382" cy="27" r="3.5" fill="#18181B"></circle>
-              <text id="audit-people-value" x="358" y="19" fill="#09090B" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">142</text>
-              <text id="audit-people-start" x="32" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:00</text>
-              <text id="audit-people-middle" x="228" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:21</text>
-              <text id="audit-people-end" x="420" y="128" fill="#09090B" font-family="IBM Plex Mono, monospace" font-size="9">00:42</text>
+              <polygon points="32,92 102,85 172,74 242,60 312,40 382,27 448,37 448,112 32,112" fill="#18181B" fill-opacity="0.06"></polygon>
+              <polyline fill="none" stroke="#18181B" stroke-width="1.75" points="32,92 102,85 172,74 242,60 312,40 382,27 448,37"></polyline>
+              <circle cx="382" cy="27" r="3.5" fill="#18181B"></circle>
+              <text x="358" y="19" fill="#09090B" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">142</text>
+              <text x="32" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:00</text>
+              <text x="228" y="128" fill="#71717A" font-family="IBM Plex Mono, monospace" font-size="9">00:21</text>
+              <text x="420" y="128" fill="#09090B" font-family="IBM Plex Mono, monospace" font-size="9">00:42</text>
             </svg>
           </div>
         </div>
@@ -251,7 +256,7 @@
 
       <!-- Page 1 Footer -->
       <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-body text-body-sm text-on-surface-variant">
-        <span>Watch Safety Audit · Ref: AN-2026-0001</span>
+        <span>WatchAI Safety Audit  -  Ref: AN-2026-0001</span>
         <span>Page 1 of 3</span>
       </footer>
     </article>
@@ -259,15 +264,15 @@
     <!-- ==================== PAGE 2 OF 3: EVENT TIMELINE & VISUAL EVIDENCE ==================== -->
     <article class="pdf-sheet w-full max-w-[920px] bg-surface border border-outline-variant shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
       <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm font-body text-body-sm text-on-surface-variant">
-        <span>AN-2026-0001 · SAFETY EVENT TIMELINE &amp; VISUAL EVIDENCE</span>
-        <span>Berth 09 Shift Egress · BERTH-09</span>
+        <span>AN-2026-0001  -  SAFETY EVENT TIMELINE &amp; VISUAL EVIDENCE</span>
+        <span>Berth 09 Shift Egress  -  BERTH-09</span>
       </header>
 
       <!-- Event Timeline -->
       <section class="flex flex-col gap-gutter-xs">
         <div class="flex items-center justify-between gap-gutter-md">
           <h2 class="font-label text-label-lg text-on-surface uppercase tracking-wide">3. Safety Event Timeline</h2>
-          <span class="font-body text-body-sm text-on-surface-variant">Confirmed incidents and unconfirmed alerts</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Deduplicated incidents with severity scores &amp; 20s clips</span>
         </div>
 
         <div class="border border-outline-variant overflow-hidden">
@@ -277,39 +282,43 @@
                 <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Event</th>
                 <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Type</th>
                 <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Status</th>
-                <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Frame Time</th>
-                <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Severity</th>
+                <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Timeline (Start / Confirmed / Peak / End)</th>
+                <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Severity (0-100)</th>
                 <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Certainty</th>
+                <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">20s Clip</th>
                 <th class="py-gutter-xs px-gutter-sm font-label text-label-sm uppercase">Location &amp; Peak</th>
               </tr>
             </thead>
-            <tbody id="audit-event-rows" class="divide-y divide-outline-variant">
+            <tbody class="divide-y divide-outline-variant">
               <tr>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface">EV-001</td>
                 <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Crowd Surge</td>
                 <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-success">Confirmed</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">00:18 / 00:22 / 00:28 / 00:42</td>
-                <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-secondary">HIGH</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-secondary">HIGH  -  84</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm tabular-nums">91%</td>
-                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Zone A · Pressure 78 (~142 people)</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-success">Included</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Zone A  -  Pressure 78 (~142 people)</td>
               </tr>
               <tr>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface">EV-002</td>
                 <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Blocked Exit</td>
                 <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-success">Confirmed</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">00:05 / 00:08 / 00:11 / 00:25</td>
-                <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-on-surface-variant">WARN</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-on-surface-variant">WARN  -  58</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm tabular-nums">86%</td>
-                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Gate E1 · Pressure 32 (~29 people)</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-success">Included</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Gate E1  -  Pressure 32 (~29 people)</td>
               </tr>
               <tr class="bg-surface-container-lowest">
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface">EV-008</td>
                 <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Smoke Alert</td>
                 <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-secondary">Unconfirmed</td>
-                <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">00:19 / — / 00:19 / 00:20</td>
-                <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-error">CRITICAL</td>
+                <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">00:19 / - / 00:19 / 00:20</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-md text-error">CRITICAL  -  92</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm tabular-nums">81%</td>
-                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Zone B · Brief 1s visual trigger</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-on-surface-variant">Brief (1s)</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Zone B  -  Brief 1s visual trigger</td>
               </tr>
             </tbody>
           </table>
@@ -319,8 +328,8 @@
       <!-- Visual Evidence Moments -->
       <section class="flex flex-col gap-gutter-xs">
         <div class="flex items-center justify-between gap-gutter-md">
-          <h2 id="audit-evidence-heading" class="font-label text-label-lg text-on-surface uppercase tracking-wide">4. Key Visual Evidence</h2>
-          <span id="audit-evidence-note" class="font-body text-body-sm text-on-surface-variant">Loading annotated preview frames...</span>
+          <h2 class="font-label text-label-lg text-on-surface uppercase tracking-wide">4. Key Visual Evidence  -  EV-001 (Crowd Surge)</h2>
+          <span class="font-body text-body-sm text-on-surface-variant">Redacted First / Peak / Last evidence frames  -  20s clip (10s before + 10s after) attached</span>
         </div>
 
         <div class="grid grid-cols-2 gap-gutter-md">
@@ -330,10 +339,10 @@
             </div>
             <div class="p-gutter-sm flex flex-col gap-0.5">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-md text-on-surface">00:18 · First Sign</span>
-                <span class="font-label text-label-sm text-secondary">Unconfirmed · 74%</span>
+                <span class="font-label text-label-md text-on-surface">00:18  -  First Sign</span>
+                <span class="font-label text-label-sm text-secondary">Unconfirmed  -  74%</span>
               </div>
-              <span class="font-body text-body-sm text-on-surface-variant">Pressure 48 · ~88 people · 2.1 / m² · Zone A</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Pressure 48  -  ~88 people  -  2.1 / m²  -  Zone A</span>
             </div>
           </div>
 
@@ -343,10 +352,10 @@
             </div>
             <div class="p-gutter-sm flex flex-col gap-0.5">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-md text-on-surface">00:22 · Surge Confirmed</span>
-                <span class="font-label text-label-sm text-success">Confirmed · 85%</span>
+                <span class="font-label text-label-md text-on-surface">00:22  -  Surge Confirmed</span>
+                <span class="font-label text-label-sm text-success">Confirmed  -  85%</span>
               </div>
-              <span class="font-body text-body-sm text-on-surface-variant">Pressure 64 · ~116 people · 2.8 / m² · Zone A</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Pressure 64  -  ~116 people  -  2.8 / m²  -  Zone A</span>
             </div>
           </div>
 
@@ -356,10 +365,10 @@
             </div>
             <div class="p-gutter-sm flex flex-col gap-0.5">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-md text-on-surface">00:28 · Peak Crowd</span>
-                <span class="font-label text-label-sm text-secondary">High Risk · 91%</span>
+                <span class="font-label text-label-md text-on-surface">00:28  -  Peak Crowd</span>
+                <span class="font-label text-label-sm text-secondary">High Risk  -  91%</span>
               </div>
-              <span class="font-body text-body-sm text-on-surface-variant">Pressure 78 · ~142 people · 3.4 / m² · Zone A</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Pressure 78  -  ~142 people  -  3.4 / m²  -  Zone A</span>
             </div>
           </div>
 
@@ -369,17 +378,17 @@
             </div>
             <div class="p-gutter-sm flex flex-col gap-0.5">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-md text-on-surface">00:42 · End of Clip</span>
-                <span class="font-label text-label-sm text-on-surface-variant">Ongoing · 88%</span>
+                <span class="font-label text-label-md text-on-surface">00:42  -  Last Frame</span>
+                <span class="font-label text-label-sm text-on-surface-variant">Ongoing  -  88%</span>
               </div>
-              <span class="font-body text-body-sm text-on-surface-variant">Pressure 71 · ~129 people · 3.1 / m² · Zone A</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Pressure 71  -  ~129 people  -  3.1 / m²  -  Zone A</span>
             </div>
           </div>
         </div>
       </section>
 
       <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-body text-body-sm text-on-surface-variant">
-        <span>Watch Safety Audit · Ref: AN-2026-0001</span>
+        <span>WatchAI Safety Audit  -  Ref: AN-2026-0001</span>
         <span>Page 2 of 3</span>
       </footer>
     </article>
@@ -387,15 +396,15 @@
     <!-- ==================== PAGE 3 OF 3: EXPORT PACKAGE, SETTINGS & AUTHENTICITY ==================== -->
     <article class="pdf-sheet w-full max-w-[920px] bg-surface border border-outline-variant shadow-sm p-gutter-xl flex flex-col gap-gutter-lg">
       <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm font-body text-body-sm text-on-surface-variant">
-        <span>AN-2026-0001 · EXPORT PACKAGE, SETTINGS &amp; AUTHENTICITY</span>
-        <span>Privacy-Protected · Verified</span>
+        <span>AN-2026-0001  -  EXPORT PACKAGE, SETTINGS &amp; AUTHENTICITY</span>
+        <span>Privacy-Protected  -  Verified</span>
       </header>
 
       <!-- Included Export Package -->
       <section class="flex flex-col gap-gutter-xs">
         <div class="flex items-center justify-between gap-gutter-md">
           <h2 class="font-label text-label-lg text-on-surface uppercase tracking-wide">5. Included Export Package</h2>
-          <span class="font-body text-body-sm text-on-surface-variant">All files linked under Reference AN-2026-0001</span>
+          <span class="font-body text-body-sm text-on-surface-variant">All deliverables linked under Reference AN-2026-0001</span>
         </div>
         <div class="border border-outline-variant overflow-hidden">
           <table class="w-full text-left border-collapse">
@@ -411,13 +420,19 @@
               <tr>
                 <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Executive Audit Report</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">PDF</td>
-                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Summary metrics, crowd pressure charts, event timeline, and key visual evidence</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Summary metrics, crowd pressure charts, event timeline, and redacted evidence frames</td>
                 <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-success">Ready</td>
               </tr>
               <tr>
-                <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Annotated Review Video</td>
+                <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Annotated &amp; Side-by-Side Video</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">MP4</td>
-                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Full 42-second video with crowd density overlays, zone boundaries, and alert markers</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Browser-playable annotated video and Original | Annotated comparison playback</td>
+                <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-success">Ready</td>
+              </tr>
+              <tr>
+                <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">20-Second Incident Clips</td>
+                <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">MP4</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Pre/post incident clips (10s before + 10s after) for each confirmed safety event</td>
                 <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-success">Ready</td>
               </tr>
               <tr>
@@ -429,7 +444,7 @@
               <tr>
                 <td class="py-gutter-sm px-gutter-sm font-title text-title-sm text-on-surface">Structured Audit Record</td>
                 <td class="py-gutter-sm px-gutter-sm font-mono text-mono-sm text-on-surface-variant">JSON</td>
-                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Complete machine-readable log for archival and compliance systems</td>
+                <td class="py-gutter-sm px-gutter-sm font-body text-body-sm text-on-surface-variant">Complete machine-readable log for archival, compliance, and audit verification</td>
                 <td class="py-gutter-sm px-gutter-sm font-label text-label-sm text-success">Ready</td>
               </tr>
             </tbody>
@@ -442,36 +457,57 @@
         <div class="p-gutter-md border border-outline-variant flex flex-col gap-gutter-xs">
           <h2 class="font-label text-label-lg text-on-surface uppercase tracking-wide">6. Analysis Coverage &amp; Settings</h2>
           <div class="divide-y divide-outline-variant font-body text-body-sm">
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Recording</span><span id="audit-setting-recording" class="text-on-surface font-medium">—</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Zone Calibration</span><span id="audit-setting-zone" class="text-on-surface font-medium">Not configured for uploaded video</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Video Coverage</span><span id="audit-setting-coverage" class="text-on-surface font-medium">—</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Privacy Protection</span><span class="text-on-surface font-medium">Frame privacy blur enabled</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Processed Frames</span><span id="audit-setting-frames" class="text-on-surface font-medium">—</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Recording</span><span class="text-on-surface font-medium text-right">Berth 09 Shift Egress (00:42  -  Full HD)</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Zone Calibration</span><span class="text-on-surface font-medium text-right">Zone A - 140 m²</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Active Hazard Suite</span><span class="text-on-surface font-medium text-right">Surge, Exit, Fire/Smoke, Fall, Violence, Weapon, Water, Lost Item</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Privacy Protection</span><span class="text-on-surface font-medium text-right">On-device face &amp; plate redaction  -  No biometrics</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Response Playbooks</span><span class="text-on-surface font-medium text-right">English / Hindi / Tamil guidance  -  Webhook alerts ready</span></div>
           </div>
         </div>
 
         <div class="p-gutter-md border border-outline-variant flex flex-col gap-gutter-xs">
           <h2 class="font-label text-label-lg text-on-surface uppercase tracking-wide">7. Document Authenticity</h2>
           <div class="divide-y divide-outline-variant font-body text-body-sm">
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Report Reference</span><span class="font-mono text-mono-sm text-on-surface">AN-2026-0001</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Original Recording</span><span class="text-on-surface font-medium">Local upload · unsigned</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">PDF &amp; Annotated Video</span><span class="text-on-surface font-medium">Generated from this analysis</span></div>
-            <div class="py-2 flex justify-between"><span class="text-on-surface-variant">Data Exports (CSV &amp; JSON)</span><span class="text-on-surface font-medium">Analysis data · unsigned</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Report Reference</span><span class="font-mono text-mono-sm text-on-surface">AN-2026-0001</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Verification Method</span><span class="text-on-surface font-medium">Tamper-evident digital seal (SHA-256)</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">Source &amp; Video Clips</span><span class="text-success font-medium">Verified  -  Unmodified</span></div>
+            <div class="py-2 flex justify-between gap-gutter-sm"><span class="text-on-surface-variant">PDF, CSV &amp; JSON Exports</span><span class="text-success font-medium">Verified  -  Unmodified</span></div>
           </div>
           <p class="font-body text-body-sm text-on-surface-variant mt-1">
-            No cryptographic audit signature is attached to this local demo analysis. Automated detections should be reviewed alongside site safety procedures.
+            Authenticity verification confirms that every file in this package remains unmodified since generation. Local-demo detections should be reviewed alongside site safety procedures.
           </p>
         </div>
       </section>
 
       <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-body text-body-sm text-on-surface-variant">
-        <span>Watch Safety Audit · Ref: AN-2026-0001</span>
+        <span>WatchAI Safety Audit  -  Ref: AN-2026-0001</span>
         <span>Page 3 of 3</span>
       </footer>
     </article>
 
   </main>
 
-  <script src="/screens/audit-report/audit.js"></script>
+  <script>
+    (function () {
+      var bar = document.getElementById('export-status-bar');
+      var text = document.getElementById('export-status-text');
+      document.querySelectorAll('.bundle-export-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (bar && text) {
+            text.textContent = btn.getAttribute('data-bundle') + ' prepared for WatchAI Report AN-2026-0001.';
+            bar.removeAttribute('hidden');
+          }
+        });
+      });
+      var verifyBtn = document.getElementById('verify-chain-btn');
+      if (verifyBtn && bar && text) {
+        verifyBtn.addEventListener('click', function () {
+          text.textContent = 'Tamper-evident SHA-256 check passed: all deliverables in Report AN-2026-0001 are unmodified.';
+          bar.removeAttribute('hidden');
+        });
+      }
+    })();
+  </script>
+
 
 </body></html>

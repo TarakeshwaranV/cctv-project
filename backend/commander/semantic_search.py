@@ -1,5 +1,5 @@
 """
-Module 5 (Part B) — Fast Local Semantic Timeline Search (Task A18)
+Module 5 (Part B) - Fast Local Semantic Timeline Search (Task A18)
 Owner: TarakeshwaranV (Member A, 75% Backend)
 
 Replaces the original repo's "stuff entire timeline into Gemini prompt" approach with

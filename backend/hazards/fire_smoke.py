@@ -1,5 +1,5 @@
 """
-Module 2 — Fire & Early Smoke Detection with Temporal Persistence (k-of-N)
+Module 2 - Fire & Early Smoke Detection with Temporal Persistence (k-of-N)
 
 Dual-mode design:
   1. Learned YOLO Mode: Automatically activates when `FIRE_MODEL_PATH` (or auto-discovered

@@ -176,7 +176,7 @@ def generate_video_audit_pdf(result: Dict[str, Any], frames_dir: Path) -> bytes:
         rightMargin=16 * mm,
         topMargin=14 * mm,
         bottomMargin=14 * mm,
-        title=f"WatchAI Audit Report — {result.get('filename', result.get('video_id', 'video'))}",
+        title=f"WatchAI Audit Report - {result.get('filename', result.get('video_id', 'video'))}",
     )
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle("Title", parent=styles["Heading1"], fontSize=17, textColor=_PRIMARY, spaceAfter=4)
@@ -197,7 +197,7 @@ def generate_video_audit_pdf(result: Dict[str, Any], frames_dir: Path) -> bytes:
     integrity = result.get("integrity") or {}
 
     story: List[Any] = []
-    story.append(Paragraph("WatchAI — CCTV Multi-Hazard Safety Audit Report", title_style))
+    story.append(Paragraph("WatchAI - CCTV Multi-Hazard Safety Audit Report", title_style))
     story.append(Paragraph(
         f"Analysis ID: <b>{ref_id}</b> &nbsp;|&nbsp; Source File: <b>{filename}</b> &nbsp;|&nbsp; "
         f"Duration: {_fmt_time(duration)} ({fps:.1f} FPS) &nbsp;|&nbsp; Mode: {provenance.get('analysis_mode', 'balanced')}",
@@ -260,7 +260,7 @@ def generate_video_audit_pdf(result: Dict[str, Any], frames_dir: Path) -> bytes:
         ev_rows = [["Event", "Hazard", "Time Window", "Level / Score", "Conf.", "Summary"]]
         for ev in events:
             htype = str(ev.get("hazard_type", "hazard")).replace("_", " ").title()
-            tw = f"{_fmt_time(ev.get('first_indication_sec', 0))} – {_fmt_time(ev.get('ended_at_sec', 0))}"
+            tw = f"{_fmt_time(ev.get('first_indication_sec', 0))} to {_fmt_time(ev.get('ended_at_sec', 0))}"
             lvl = f"{ev.get('severity', 'WARN')} ({ev.get('severity_score', 0)}/100)"
             conf = f"{round(float(ev.get('confidence', 0)) * 100)}%"
             ev_summary = str(ev.get("summary", ""))[:110]
@@ -308,9 +308,9 @@ def generate_video_audit_pdf(result: Dict[str, Any], frames_dir: Path) -> bytes:
         try:
             img = RLImage(str(img_path), width=220, height=124, kind="proportional")
             cap = Paragraph(
-                f"<b>{ev.get('event_id')} · {str(ev.get('hazard_type', '')).replace('_', ' ').upper()}</b><br/>"
-                f"Level: {ev.get('severity')} ({ev.get('severity_score')}/100) · "
-                f"Peak: {_fmt_time(ev.get('peak_at_sec', 0))} · Conf: {round(float(ev.get('confidence', 0))*100)}%",
+                f"<b>{ev.get('event_id')} - {str(ev.get('hazard_type', '')).replace('_', ' ').upper()}</b><br/>"
+                f"Level: {ev.get('severity')} ({ev.get('severity_score')}/100) - "
+                f"Peak: {_fmt_time(ev.get('peak_at_sec', 0))} - Conf: {round(float(ev.get('confidence', 0))*100)}%",
                 small_style,
             )
             evidence_cells.append([img, cap])
@@ -367,7 +367,7 @@ def generate_incident_pdf(record: Dict[str, Any], snapshot_path: Optional[Path] 
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm)
     styles = getSampleStyleSheet()
     story: List[Any] = [
-        Paragraph("WatchAI — Forensic Incident Report", styles["Heading1"]),
+        Paragraph("WatchAI - Forensic Incident Report", styles["Heading1"]),
         Spacer(1, 6),
     ]
     rows = [

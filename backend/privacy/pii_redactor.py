@@ -1,5 +1,5 @@
 """
-Module 4 (Part B) — On-Device Edge Privacy Anonymizer (Fast CPU Edition)
+Module 4 (Part B) - On-Device Edge Privacy Anonymizer (Fast CPU Edition)
 
 Irreversibly blurs/pixelates faces and license plates strictly in local RAM
 BEFORE any frame is stored, streamed to the dashboard, or sent to Groq/Gemini.

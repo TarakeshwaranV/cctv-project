@@ -1,5 +1,5 @@
 """
-Module 4 (Part C) — YOLO (YOLO26n / YOLO11n / YOLOv8n + ONNX CPU) + ByteTrack Tracker
+Module 4 (Part C) - YOLO (YOLO26n / YOLO11n / YOLOv8n + ONNX CPU) + ByteTrack Tracker
 Detects and tracks people, bags/lost goods, and vehicles with persistent anonymous IDs.
 Extracts lightweight anonymous upper/lower-body HSV color histograms (NO facial biometrics)
 for cross-camera spillover correlation.

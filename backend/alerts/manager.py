@@ -109,7 +109,7 @@ class AlertManager:
 
         caption = (
             f"[{clip_meta.get('severity')}] {str(clip_meta.get('hazard_type', '')).replace('_', ' ').upper()} "
-            f"({clip_meta.get('camera_id')}) — {clip_meta.get('duration_sec', 0):.1f}s pre/post clip\n"
+            f"({clip_meta.get('camera_id')}) - {clip_meta.get('duration_sec', 0):.1f}s pre/post clip\n"
             f"{clip_meta.get('summary', '')}\nSHA-256: {str(clip_meta.get('sha256', ''))[:16]}..."
         )
         clip_bytes = clip_path.read_bytes()

@@ -6,10 +6,10 @@ This document describes a proposed export format for recorded-video analysis dem
 
 Provide four related outputs:
 
-1. **PDF report** — human-readable summary, charts, event timeline, and selected evidence frames.
-2. **Annotated video** — analyzed footage with timestamp, frame number, people/density estimate, CPI, zones, and hazard overlays.
-3. **CSV files** — frame-level measurements and a separate event table for spreadsheet analysis.
-4. **JSON audit record** — complete structured results, configuration, model information, and integrity metadata.
+1. **PDF report** - human-readable summary, charts, event timeline, and selected evidence frames.
+2. **Annotated video** - analyzed footage with timestamp, frame number, people/density estimate, CPI, zones, and hazard overlays.
+3. **CSV files** - frame-level measurements and a separate event table for spreadsheet analysis.
+4. **JSON audit record** - complete structured results, configuration, model information, and integrity metadata.
 
 All outputs should share an analysis ID. Event IDs and evidence-frame IDs should link records across the PDF, video, CSV, and JSON.
 
@@ -81,7 +81,7 @@ Each analyzed frame may display:
 - Anonymous person/track IDs and detection boxes
 - Configured zones, boundaries, and exits
 - Hazard boxes or polygons
-- A concise warning label, for example: `SMOKE — HIGH — 00:01:24.500`
+- A concise warning label, for example: `SMOKE - HIGH - 00:01:24.500`
 
 Keep warnings legible without covering the evidence. Use a consistent legend for colors and symbols. If frames are skipped during analysis, make the sampling behavior clear in the report and audit data; do not imply that every source frame was evaluated.
 
@@ -178,7 +178,7 @@ If a hash chain is used, document:
 - Previous-record hash and current-record hash
 - Chain verification result and verification time
 
-A matching hash can show that a file or record has not changed since it was hashed. It does not prove that a detector’s conclusion is accurate.
+A matching hash can show that a file or record has not changed since it was hashed. It does not prove that a detector's conclusion is accurate.
 
 ## Design and Interpretation Notes
 
@@ -188,4 +188,4 @@ A matching hash can show that a file or record has not changed since it was hash
 - Distinguish candidate detections from confirmed hazards.
 - State when data is missing, estimates are uncalibrated, or analysis is incomplete.
 - Use a consistent video-relative time base for event timing; optionally include UTC processing timestamps separately.
-- Store only redacted evidence frames in exports if the product’s privacy policy requires redaction.
+- Store only redacted evidence frames in exports if the product's privacy policy requires redaction.

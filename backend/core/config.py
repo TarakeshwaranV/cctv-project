@@ -82,7 +82,7 @@ class Settings(BaseSettings):
     privacy_blur_kernel: int = 51
     privacy_plate_mask_enabled: bool = True
 
-    # Crowd Pressure Index (Mod 1) — weights sum to 100
+    # Crowd Pressure Index (Mod 1) - weights sum to 100
     cpi_w1_density: float = 35.0
     cpi_w2_turbulence: float = 25.0
     cpi_w3_velocity_var: float = 20.0

@@ -146,7 +146,7 @@
 
     alerts.forEach(function (alert) {
       const type = String(alert.hazard_type || "hazard").replace(/_/g, " ");
-      const timestamp = String(alert.timestamp_utc || "").slice(11, 19) || "—";
+      const timestamp = String(alert.timestamp_utc || "").slice(11, 19) || " - ";
       const severity = String(alert.severity || "WARN");
       const row = document.createElement("div");
       row.className = "dispatch-row py-gutter-sm grid grid-cols-12 items-center gap-gutter-md";

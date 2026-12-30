@@ -1,5 +1,5 @@
 """
-Module 4 (Part A) — Unified 24/7 Camera Manager with SQLite Persistence & RTSP Hardening
+Module 4 (Part A) - Unified 24/7 Camera Manager with SQLite Persistence & RTSP Hardening
 
 Supports all 5 live & recorded input sources through a single thread-safe API:
   - upload    : Local MP4/MOV/AVI file (with optional loop-as-live playback)

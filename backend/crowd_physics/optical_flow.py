@@ -1,5 +1,5 @@
 """
-Module 1 (Part A) — Farnebäck Dense Optical Flow & Crowd Turbulence Engine (Task A10)
+Module 1 (Part A) - Farnebäck Dense Optical Flow & Crowd Turbulence Engine (Task A10)
 Owner: TarakeshwaranV (Member A, 75% Backend)
 
 Computes on CPU (zero extra GPU VRAM):

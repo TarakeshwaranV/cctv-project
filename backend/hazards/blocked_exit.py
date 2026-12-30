@@ -1,6 +1,5 @@
 """
-Module 2 (Part C) — Polygon Blocked-Exit & Restricted-Entry Monitor (Task A14)
-Owner: TarakeshwaranV (Member A, 75% Backend)
+Module 2 (Part C) — Polygon Blocked-Exit & Restricted-Entry Monitor
 
 Uses Shapely point-in-polygon tests on each object's bottom-center ground coordinate
 (cx, y2) inside operator-drawn normalized [0..1] polygons:
@@ -43,6 +42,12 @@ class ZoneMonitor:
         self.block_dwell_sec = block_dwell_sec
         self._dwell_start: Dict[str, float] = {}
 
+    def reset_camera(self, camera_id: str) -> None:
+        prefix = f"{camera_id}:"
+        for k in list(self._dwell_start.keys()):
+            if k.startswith(prefix):
+                self._dwell_start.pop(k, None)
+
     def evaluate(
         self,
         camera_id: str,
@@ -73,7 +78,7 @@ class ZoneMonitor:
                     occ_people.append(bb)
 
             for bb in [*vehicles, *bags]:
-                nx = ((bb.x1 + bb.x2) * 0.5) / max(1.0, float(fh if False else fw))
+                nx = ((bb.x1 + bb.x2) * 0.5) / max(1.0, float(fw))
                 ny = bb.y2 / max(1.0, float(fh))
                 if _point_in_poly((nx, ny), zone.points):
                     occ_blockers.append(bb)

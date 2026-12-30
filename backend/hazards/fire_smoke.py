@@ -1,22 +1,19 @@
 """
 Module 2 — Fire & Early Smoke Detection with Temporal Persistence (k-of-N)
-Owner: TarakeshwaranV (Member A, 75% Backend) — Task A12
 
 Dual-mode design:
-  1. Learned YOLO Mode: Automatically activates if `FIRE_MODEL_PATH` (or `model_path`)
-     points to a fine-tuned YOLOv8n fire/smoke checkpoint (e.g., trained on D-Fire).
-     Runs in FP16 mixed precision on CUDA (RTX 2050, 4 GB VRAM).
-  2. Heuristic Baseline Mode: Works immediately on Day 1 with zero extra VRAM:
-       - Fire: YCrCb + HSV warm-flame rule combined with temporal flicker check
-         (rejects static orange shirts, walls, and cones).
-       - Early Smoke: Low-saturation gray plume mask combined with MOG2 foreground
-         motion + upward drift heuristic (rejects static gray walls/floors).
+  1. Learned YOLO Mode: Automatically activates when `FIRE_MODEL_PATH` (or auto-discovered
+     `data/models/fire_smoke_yolov8n.{onnx,pt}`) exists. Supports both PyTorch and ONNX Runtime.
+  2. Heuristic Baseline Mode: Fallback when no fine-tuned checkpoint is provided (or `model_path=""`).
+       - Fire: YCrCb + HSV warm-flame rule combined with temporal flicker check.
+       - Early Smoke: Low-saturation gray plume mask combined with MOG2 foreground motion.
 
 Both modes pass through the reusable `TemporalPersistenceFilter` (k-of-N) to slash
 single-frame false alarms before raising `AlertEvent` objects.
 """
 from __future__ import annotations
 
+import logging
 import os
 import uuid
 from collections import deque
@@ -28,6 +25,8 @@ import numpy as np
 
 from backend.core.config import get_settings
 from backend.core.schemas import AlertEvent, BoundingBox, HazardType, Severity
+
+logger = logging.getLogger(__name__)
 
 
 class TemporalPersistenceFilter:
@@ -60,7 +59,10 @@ class TemporalPersistenceFilter:
             self.raw_positive_frames.clear()
             self.confirmed_alerts.clear()
         else:
-            self._windows.pop(key, None)
+            prefix = f"{key}:"
+            for k_name in list(self._windows.keys()):
+                if k_name == key or k_name.startswith(prefix):
+                    self._windows.pop(k_name, None)
 
 
 @dataclass
@@ -73,6 +75,7 @@ class FireSmokeDetectionResult:
     smoke_confirmed: bool = False
     fire_hits_in_window: int = 0
     smoke_hits_in_window: int = 0
+    window_size: int = 6
     mode_used: str = "heuristic"
     alerts: List[AlertEvent] = field(default_factory=list)
 
@@ -85,47 +88,66 @@ class FireSmokeDetector:
         model_path: Optional[str] = None,
         persistence_k: Optional[int] = None,
         persistence_n: Optional[int] = None,
-        conf_threshold: float = 0.35,
+        conf_threshold: Optional[float] = None,
         min_area_ratio: float = 0.004,
         flicker_diff_thresh: float = 8.0,
     ):
         settings = get_settings()
         self.k = persistence_k if persistence_k is not None else settings.persistence_k
         self.n = persistence_n if persistence_n is not None else settings.persistence_n
-        self.conf_threshold = conf_threshold
+        self.conf_threshold = conf_threshold if conf_threshold is not None else settings.fire_conf_threshold
         self.min_area_ratio = min_area_ratio
         self.flicker_diff_thresh = flicker_diff_thresh
         self.device = settings.resolved_device
         self.use_fp16 = settings.resolved_fp16
-        self.input_size = settings.input_size
+        self.input_size = settings.resolved_input_size
 
         self.filter = TemporalPersistenceFilter(k=self.k, n=self.n)
         self._prev_gray: Dict[str, np.ndarray] = {}
         self._mog2: Dict[str, cv2.BackgroundSubtractorMOG2] = {}
 
-        # Try loading optional fine-tuned YOLOv8n fire/smoke checkpoint
-        candidate = model_path if model_path is not None else settings.fire_model_path
+        # Explicit model_path="" forces heuristic mode (used by unit tests).
+        candidate = model_path if model_path is not None else settings.resolved_fire_model
         self.model = None
         self.mode = "heuristic"
+        self.loaded_model_path = ""
+        self.runtime = "heuristic"
         if candidate and os.path.exists(candidate):
             try:
                 from ultralytics import YOLO
-                self.model = YOLO(candidate)
+                is_onnx = str(candidate).lower().endswith(".onnx")
+                self.model = YOLO(candidate, task="detect") if is_onnx else YOLO(candidate)
                 self.mode = "yolo_finetuned"
+                self.runtime = "onnx" if is_onnx else "pytorch"
+                self.loaded_model_path = str(candidate)
+                logger.info("FireSmokeDetector loaded %s (%s, imgsz=%d)", candidate, self.runtime, self.input_size)
             except Exception as exc:
-                print(f"[FireSmokeDetector] Falling back to heuristic mode (could not load {candidate}: {exc})")
+                logger.warning("FireSmokeDetector falling back to heuristic (%s: %s)", candidate, exc)
 
-    def _detect_yolo(self, frame: np.ndarray) -> Tuple[List[BoundingBox], List[BoundingBox]]:
+    def reset_camera(self, camera_id: str) -> None:
+        self.filter.reset(camera_id)
+        self._prev_gray.pop(camera_id, None)
+        self._mog2.pop(camera_id, None)
+
+    @staticmethod
+    def _coverage_ratio(boxes: List[BoundingBox], frame_shape: Tuple[int, int]) -> float:
+        h, w = frame_shape[:2]
+        frame_area = max(1.0, float(h * w))
+        total = sum(max(0.0, b.x2 - b.x1) * max(0.0, b.y2 - b.y1) for b in boxes)
+        return min(1.0, total / frame_area)
+
+    def _detect_yolo(self, frame: np.ndarray, imgsz: Optional[int] = None) -> Tuple[List[BoundingBox], List[BoundingBox]]:
         fire_boxes: List[BoundingBox] = []
         smoke_boxes: List[BoundingBox] = []
+        size = imgsz or self.input_size
         results = self.model.predict(
             source=frame,
-            imgsz=self.input_size,
+            imgsz=size,
             conf=self.conf_threshold,
             device=self.device,
             verbose=False,
         )
-        if not results:
+        if not results or results[0].boxes is None:
             return fire_boxes, smoke_boxes
         r = results[0]
         names = r.names or {}
@@ -134,7 +156,7 @@ class FireSmokeDetector:
             label = str(names.get(cls_id, cls_id)).lower()
             conf = float(box.conf[0])
             x1, y1, x2, y2 = [float(v) for v in box.xyxy[0].tolist()]
-            bb = BoundingBox(x1=x1, y1=y1, x2=x2, y2=y2, label=label, confidence=conf)
+            bb = BoundingBox(x1=x1, y1=y1, x2=x2, y2=y2, label=label, confidence=round(conf, 3))
             if "fire" in label or "flame" in label:
                 fire_boxes.append(bb)
             elif "smoke" in label:
@@ -148,7 +170,6 @@ class FireSmokeDetector:
         frame_area = float(h * w)
         min_area = max(350.0, frame_area * self.min_area_ratio)
 
-        # Downscale lightly for fast CPU optical/color checks if 1080p
         scale = 1.0
         if max(h, w) > 960:
             scale = 640.0 / float(max(h, w))
@@ -168,7 +189,7 @@ class FireSmokeDetector:
             _, motion_mask = cv2.threshold(diff, self.flicker_diff_thresh, 255, cv2.THRESH_BINARY)
         self._prev_gray[camera_id] = gray
 
-        # --- 1) Fire mask: YCrCb flame rule (Celik & Demirel) + HSV warm hue + flicker ---
+        # --- 1) Fire mask: YCrCb flame rule + HSV warm hue + flicker ---
         ycrcb = cv2.cvtColor(work, cv2.COLOR_BGR2YCrCb)
         y_ch, cr_ch, cb_ch = cv2.split(ycrcb)
         hsv = cv2.cvtColor(work, cv2.COLOR_BGR2HSV)
@@ -189,7 +210,6 @@ class FireSmokeDetector:
             if area < w_min_area:
                 continue
             bx, by, bw, bh = cv2.boundingRect(cnt)
-            # Flicker check inside bounding box rejects static orange shirts / signs
             roi_motion = motion_mask[by : by + bh, bx : bx + bw]
             flicker_ratio = float(np.count_nonzero(roi_motion)) / max(1.0, float(bw * bh))
             if prev_gray is not None and flicker_ratio < 0.03:
@@ -200,7 +220,7 @@ class FireSmokeDetector:
                 label="fire", confidence=round(conf, 3),
             ))
 
-        # --- 2) Early smoke mask: low-saturation mid/bright gray + MOG2 moving foreground ---
+        # --- 2) Early smoke mask: low-saturation gray + MOG2 moving foreground ---
         bg = self._mog2.get(camera_id)
         if bg is None:
             bg = cv2.createBackgroundSubtractorMOG2(history=120, varThreshold=28, detectShadows=False)
@@ -211,8 +231,6 @@ class FireSmokeDetector:
         smoke_color = (s_ch < 58) & (v_ch > 105) & (v_ch < 238)
         smoke_mask = (smoke_color & (fg > 0)).astype(np.uint8) * 255
         smoke_mask = cv2.morphologyEx(smoke_mask, cv2.MORPH_CLOSE, kernel)
-
-        # Exclude regions already flagged as bright flame
         smoke_mask = cv2.bitwise_and(smoke_mask, cv2.bitwise_not(fire_color))
 
         smoke_boxes: List[BoundingBox] = []
@@ -223,12 +241,10 @@ class FireSmokeDetector:
             if area < s_min_area:
                 continue
             bx, by, bw, bh = cv2.boundingRect(cnt)
-            # Smoke plumes are typically diffuse and fill a moderate portion of their box
             solidity = float(area) / max(1.0, float(bw * bh))
             if solidity < 0.25 or solidity > 0.95:
                 continue
             roi_gray = gray[by : by + bh, bx : bx + bw]
-            # Smooth texture check: smoke has lower edge variance than solid clothing/crowds
             lap_var = float(cv2.Laplacian(roi_gray, cv2.CV_64F).var())
             if lap_var > 450.0:
                 continue
@@ -246,10 +262,12 @@ class FireSmokeDetector:
         camera_id: str = "cam-01",
         cpi_score: float = 0.0,
         use_persistence: bool = True,
+        imgsz: Optional[int] = None,
+        video_time_sec: Optional[float] = None,
     ) -> FireSmokeDetectionResult:
         """Analyze one frame (raw or redacted) and emit k-of-N verified alerts."""
         if self.model is not None:
-            fire_boxes, smoke_boxes = self._detect_yolo(frame)
+            fire_boxes, smoke_boxes = self._detect_yolo(frame, imgsz=imgsz)
         else:
             fire_boxes, smoke_boxes = self._detect_heuristic(frame, camera_id)
 
@@ -266,33 +284,64 @@ class FireSmokeDetector:
         alerts: List[AlertEvent] = []
         if fire_conf:
             best_conf = max(b.confidence for b in fire_boxes)
+            cov = self._coverage_ratio(fire_boxes, frame.shape[:2])
+            sev = Severity.CRITICAL if (cov >= 0.02 or best_conf >= 0.65) else Severity.HIGH
+            meta = {
+                "mode": self.mode,
+                "runtime": self.runtime,
+                "region_count": len(fire_boxes),
+                "coverage_ratio": round(cov, 4),
+            }
+            if video_time_sec is not None:
+                meta["video_time_sec"] = round(video_time_sec, 3)
             alerts.append(AlertEvent(
                 alert_id=f"alt-{uuid.uuid4().hex[:8]}",
                 camera_id=camera_id,
                 hazard_type=HazardType.FIRE,
-                severity=Severity.CRITICAL,
-                confidence=best_conf,
+                severity=sev,
+                confidence=round(best_conf, 3),
                 cpi_score=cpi_score,
                 persistence_hits=fire_hits,
                 persistence_window=win,
-                summary=f"Fire flame region confirmed ({fire_hits}-of-{win} frames, mode={self.mode}).",
+                summary=(
+                    f"Fire flame confirmed ({fire_hits}-of-{win} frames, "
+                    f"conf {best_conf:.0%}, area {cov*100:.1f}%, {self.mode})."
+                ),
                 boxes=fire_boxes[:10],
-                metadata={"mode": self.mode, "region_count": len(fire_boxes)},
+                metadata=meta,
             ))
         if smoke_conf:
             best_conf = max(b.confidence for b in smoke_boxes)
+            cov = self._coverage_ratio(smoke_boxes, frame.shape[:2])
+            if cov >= 0.12 or (cov >= 0.06 and best_conf >= 0.65):
+                sev = Severity.CRITICAL
+            elif cov >= 0.035 or best_conf >= 0.55:
+                sev = Severity.HIGH
+            else:
+                sev = Severity.WARN
+            meta = {
+                "mode": self.mode,
+                "runtime": self.runtime,
+                "region_count": len(smoke_boxes),
+                "coverage_ratio": round(cov, 4),
+            }
+            if video_time_sec is not None:
+                meta["video_time_sec"] = round(video_time_sec, 3)
             alerts.append(AlertEvent(
                 alert_id=f"alt-{uuid.uuid4().hex[:8]}",
                 camera_id=camera_id,
                 hazard_type=HazardType.SMOKE,
-                severity=Severity.HIGH,
-                confidence=best_conf,
+                severity=sev,
+                confidence=round(best_conf, 3),
                 cpi_score=cpi_score,
                 persistence_hits=smoke_hits,
                 persistence_window=win,
-                summary=f"Early smoke plume confirmed ({smoke_hits}-of-{win} frames, mode={self.mode}).",
+                summary=(
+                    f"Smoke plume confirmed ({smoke_hits}-of-{win} frames, "
+                    f"conf {best_conf:.0%}, area {cov*100:.1f}%, {self.mode})."
+                ),
                 boxes=smoke_boxes[:10],
-                metadata={"mode": self.mode, "region_count": len(smoke_boxes)},
+                metadata=meta,
             ))
 
         return FireSmokeDetectionResult(
@@ -304,21 +353,32 @@ class FireSmokeDetector:
             smoke_confirmed=smoke_conf,
             fire_hits_in_window=fire_hits,
             smoke_hits_in_window=smoke_hits,
+            window_size=win,
             mode_used=self.mode,
             alerts=alerts,
         )
 
     @staticmethod
     def draw_overlays(frame: np.ndarray, result: FireSmokeDetectionResult) -> np.ndarray:
-        """Annotate frame with fire (red) and smoke (amber/gray) detection boxes."""
+        """Annotate frame with fire (red) and smoke (amber) detection boxes."""
         out = frame.copy()
+        win = max(1, result.window_size)
         for bb in result.fire_boxes:
-            color = (0, 0, 255) if result.fire_confirmed else (0, 120, 255)
-            cv2.rectangle(out, (int(bb.x1), int(bb.y1)), (int(bb.x2), int(bb.y2)), color, 2)
-            tag = f"FIRE {bb.confidence:.2f} [{result.fire_hits_in_window}/{len(result.fire_boxes) and 6}]"
-            cv2.putText(out, tag, (int(bb.x1), max(18, int(bb.y1) - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)
+            color = (0, 0, 255) if result.fire_confirmed else (0, 110, 255)
+            x1, y1, x2, y2 = int(bb.x1), int(bb.y1), int(bb.x2), int(bb.y2)
+            cv2.rectangle(out, (x1, y1), (x2, y2), color, 3 if result.fire_confirmed else 2)
+            tag = f"FIRE {bb.confidence:.0%} [{result.fire_hits_in_window}/{win}]"
+            (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 2)
+            ly = max(th + 8, y1)
+            cv2.rectangle(out, (x1, ly - th - 8), (x1 + tw + 8, ly), color, -1)
+            cv2.putText(out, tag, (x1 + 4, ly - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (255, 255, 255), 1, cv2.LINE_AA)
         for bb in result.smoke_boxes:
-            color = (0, 190, 255) if result.smoke_confirmed else (180, 180, 180)
-            cv2.rectangle(out, (int(bb.x1), int(bb.y1)), (int(bb.x2), int(bb.y2)), color, 2)
-            cv2.putText(out, f"SMOKE {bb.confidence:.2f}", (int(bb.x1), max(18, int(bb.y1) - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)
+            color = (0, 180, 255) if result.smoke_confirmed else (175, 175, 175)
+            x1, y1, x2, y2 = int(bb.x1), int(bb.y1), int(bb.x2), int(bb.y2)
+            cv2.rectangle(out, (x1, y1), (x2, y2), color, 2)
+            tag = f"SMOKE {bb.confidence:.0%} [{result.smoke_hits_in_window}/{win}]"
+            (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, 0.50, 2)
+            ly = max(th + 8, y1)
+            cv2.rectangle(out, (x1, ly - th - 8), (x1 + tw + 8, ly), color, -1)
+            cv2.putText(out, tag, (x1 + 4, ly - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (15, 15, 15), 1, cv2.LINE_AA)
         return out

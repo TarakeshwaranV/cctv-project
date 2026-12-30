@@ -48,6 +48,9 @@ class HazardType(str, Enum):
     WATERLOGGING = "waterlogging"
     UNATTENDED_ITEM = "unattended_item"
     SPILLOVER = "spillover"
+    VIOLENCE = "violence"
+    STAMPEDE_PANIC = "stampede_panic"
+    WEAPON = "weapon"
 
 
 class Severity(str, Enum):
